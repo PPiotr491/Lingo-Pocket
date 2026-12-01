@@ -4,6 +4,10 @@ import AVFoundation
 
 /// Ekran 05 – Lekcja wideo z napisami EN / PL.
 struct VideoLessonView: View {
+    @EnvironmentObject var progressManager: ProgressManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var isCompleted = false
+    
     let lesson: Lesson
 
     /// Adres filmu w paczce aplikacji; nil, gdy lekcja nie ma filmu albo pliku brak.
@@ -38,9 +42,15 @@ struct VideoLessonView: View {
                     messageFrame("Ta lekcja nie ma jeszcze wideo.")
                 }
 
-                // Akcja zostanie podpięta, gdy powstanie ekran quizu.
-                Button("Przejdź do quizu") {}
-                    .buttonStyle(PrimaryButtonStyle())
+                // Zalicza lekcję w ProgressManagerze i wraca do listy lekcji (później można tu podpiąć przejście do quizu).
+                Button("Zakończ lekcję") {
+                    if !isCompleted {
+                        isCompleted = true
+                        progressManager.completeLesson(wordsCount: lesson.words.count)
+                    }
+                    dismiss()
+                }
+                .buttonStyle(PrimaryButtonStyle())
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -388,6 +398,7 @@ private extension SubtitleLanguage {
             .flatMap(\.lessons)
             .first(where: { $0.id == "les_2" }) {
             VideoLessonView(lesson: lesson)
+                .environmentObject(ProgressManager())
         }
     }
 }
