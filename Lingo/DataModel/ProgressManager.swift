@@ -1,17 +1,12 @@
 import SwiftUI
 
 final class ProgressManager: ObservableObject {
-    // Ustawienia użytkownika zapisywane trwale na urządzeniu
-    @AppStorage("dailyGoal") var dailyGoal: Int = 3
-    @AppStorage("hasSelectedInitialGoal") var hasSelectedInitialGoal: Bool = false
-    
-    // Postęp dzienny i ogólny
+    @AppStorage("dailyGoal") var dailyGoal: Int = 5
     @AppStorage("lessonsCompletedToday") var lessonsCompletedToday: Int = 0
     @AppStorage("totalLessonsCompleted") var totalLessonsCompleted: Int = 0
     @AppStorage("totalWordsLearned") var totalWordsLearned: Int = 0
     @AppStorage("currentStreak") var currentStreak: Int = 0
     
-    // Daty w formacie "yyyy-MM-dd" do pilnowania północy i ciągłości dni
     @AppStorage("lastActivityDate") private var lastActivityDate: String = ""
     @AppStorage("lastStreakIncrementDate") private var lastStreakIncrementDate: String = ""
     
@@ -19,15 +14,11 @@ final class ProgressManager: ObservableObject {
         refreshDailyState()
     }
     
-    /// Sprawdza, czy nastał nowy dzień. Resetuje licznik dzienny i weryfikuje ciągłość streaka.
     func refreshDailyState() {
         let today = formattedDate(Date())
-        
         if lastActivityDate != today {
             lessonsCompletedToday = 0
         }
-        
-        // Jeśli ostatni cel był wbity wcześniej niż wczoraj (i nie dzisiaj), seria przepada
         if !lastStreakIncrementDate.isEmpty {
             let yesterday = formattedDate(Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date())
             if lastStreakIncrementDate != today && lastStreakIncrementDate != yesterday {
@@ -36,17 +27,17 @@ final class ProgressManager: ObservableObject {
         }
     }
     
-    /// Wywołuj na końcu każdej lekcji (Quiz, Fiszki, Lekcja wideo)
+    /// Wywołuj po ukończeniu lekcji (Quiz, Fiszki, Wideo)
     func completeLesson(wordsCount: Int = 0) {
         refreshDailyState()
-        
         let today = formattedDate(Date())
+        
         lessonsCompletedToday += 1
         totalLessonsCompleted += 1
         totalWordsLearned += wordsCount
         lastActivityDate = today
         
-        // Streak rośnie dopiero po osiągnięciu celu na dziś (i tylko raz dziennie)
+        // Streak rośnie dopiero gdy użytkownik dobije do dziennego celu (raz na dzień)
         if lessonsCompletedToday >= dailyGoal && lastStreakIncrementDate != today {
             currentStreak += 1
             lastStreakIncrementDate = today
@@ -57,19 +48,18 @@ final class ProgressManager: ObservableObject {
     
     func updateDailyGoal(_ newGoal: Int) {
         dailyGoal = max(1, newGoal)
-        hasSelectedInitialGoal = true
+        // Jeśli po obniżeniu celu użytkownik już go dzisiaj spełnia, zaliczamy streak
+        let today = formattedDate(Date())
+        if lessonsCompletedToday >= dailyGoal && lastStreakIncrementDate != today {
+            currentStreak += 1
+            lastStreakIncrementDate = today
+        }
         objectWillChange.send()
     }
-    
-    // MARK: - Właściwości pomocnicze dla UI
     
     var progressRatio: Double {
         guard dailyGoal > 0 else { return 0 }
         return min(Double(lessonsCompletedToday) / Double(dailyGoal), 1.0)
-    }
-    
-    var isGoalReachedToday: Bool {
-        lessonsCompletedToday >= dailyGoal
     }
     
     var remainingLessons: Int {
@@ -77,10 +67,11 @@ final class ProgressManager: ObservableObject {
     }
     
     var statusMessage: String {
-        if isGoalReachedToday {
+        if lessonsCompletedToday >= dailyGoal {
             return "Cel na dziś osiągnięty! Seria utrzymana."
         }
-        return "Jeszcze \(remainingLessons) \(lessonNoun(for: remainingLessons)) i cel na dziś osiągnięty!"
+        let noun = remainingLessons == 1 ? "lekcja" : ((2...4).contains(remainingLessons % 10) && !(12...14).contains(remainingLessons % 100) ? "lekcje" : "lekcji")
+        return "Jeszcze \(remainingLessons) \(noun) i cel na dziś osiągnięty!"
     }
     
     private func formattedDate(_ date: Date) -> String {
@@ -88,15 +79,5 @@ final class ProgressManager: ObservableObject {
         formatter.calendar = Calendar.current
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: date)
-    }
-    
-    private func lessonNoun(for count: Int) -> String {
-        if count == 1 { return "lekcja" }
-        let mod100 = count % 100
-        let mod10 = count % 10
-        if (2...4).contains(mod10) && !(12...14).contains(mod100) {
-            return "lekcje"
-        }
-        return "lekcji"
     }
 }
