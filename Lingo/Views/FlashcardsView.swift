@@ -2,6 +2,10 @@ import SwiftUI
 import AVFoundation
 
 struct FlashcardsView: View {
+    @EnvironmentObject var progressManager: ProgressManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var isCompleted = false
+    
     @State private var isFlipped = false
     @State private var audioPlayer: AVAudioPlayer?
     
@@ -90,7 +94,12 @@ struct FlashcardsView: View {
                         .cornerRadius(12)
                 }
                 
-                Button(action: { /* Logika przejścia do kolejnego słowa */ }) {
+                Button(action: { if !isCompleted {
+                                    isCompleted = true
+                                    progressManager.completeLesson(wordsCount: 1)
+                                    }
+                                    dismiss()
+                               }) {
                     Text("Znam")
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -121,4 +130,5 @@ struct FlashcardsView: View {
 
 #Preview {
     FlashcardsView(currentWord: Word(id: "test_1", englishTerm: "apple", transcription: "/ˈæp.əl/", translation: "jabłko", imageName: "word-apple", audioName: "apple"))
+        .environmentObject(ProgressManager())
 }
