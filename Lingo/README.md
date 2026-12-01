@@ -1,5 +1,5 @@
 TODO:
-Lekcja z opasowaniem znaczeń
+**Lekcja z dopasowaniem znaczeń**
 Ekran z listą lekcji (Kaźdy typ lekcji osobno)
 Statystyki na koniec lekcji
 Profil
