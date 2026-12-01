@@ -16,10 +16,13 @@ Fiszki z całymi zdaniami (fiszki bez obrazów)
 Ekran ustawień
 Zbieranie statystyk
 Pozbyć się hardcodowanych danych
-w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'
+**w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'**
 Wybieranie 'celu na dziś' na starcie aplikacji i w ustawieniach (streak zwiększa się po zrobieniu celu)
 
 
 
 Ewentualne logowanie się
 3 ekrany na onboardingView
+
+**zadanie** - oznacza że punkt z listy został wykonany
+***zadanie*** - oznacza że punkt z listy został wykonany i zweryfikowany jako działający
