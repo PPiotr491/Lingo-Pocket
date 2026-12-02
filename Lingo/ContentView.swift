@@ -10,11 +10,9 @@ import SwiftUI
 struct ContentView: View {
     @State private var path: [Route] = []
     @State private var viewModel = ContentViewModel()
+    @State private var progressStore = LessonProgressStore()
 
-    enum Route: Hashable {
-        case home
-        case lessons(Category)
-    }
+    typealias Route = AppRoute
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -27,9 +25,27 @@ struct ContentView: View {
                     HomeView(categories: viewModel.categories)
                 case .lessons(let category):
                     LessonListView(category: category)
+                case .flashcards(let lesson):
+                    // Tymczasowo pierwsze słówko; talia całej lekcji to osobny krok.
+                    if let word = lesson.words.first {
+                        FlashcardsView(currentWord: word)
+                    } else {
+                        Text("Ta lekcja nie ma jeszcze słówek")
+                            .font(.system(size: 17))
+                            .foregroundStyle(Color.lingoTextSecondary)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color.lingoBackground.ignoresSafeArea())
+                    }
+                case .video(let lesson):
+                    VideoLessonView(lesson: lesson)
+                case .matching(let lesson):
+                    MatchingLessonView(lesson: lesson) { _ in
+                        progressStore.markCompleted(lesson)
+                    }
                 }
             }
         }
+        .environment(progressStore)
     }
 }
 
