@@ -13,6 +13,14 @@ struct LessonListView: View {
             Text(category.lessonCountText)
                 .font(.system(size: 15))
                 .foregroundStyle(Color.lingoTextSecondary)
+
+            ForEach(category.lessons) { lesson in
+                NavigationLink(lesson.title) {
+                    MatchingLessonView(lesson: lesson)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.top, 8)
+            }
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
