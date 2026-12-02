@@ -24,6 +24,10 @@ struct ShakeEffect: GeometryEffect {
 }
 
 struct QuizView: View {
+    @EnvironmentObject var progressManager: ProgressManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var isCompleted = false
+
     @State private var selectedOptionId: UUID? = nil
     @State private var isAnswered = false
     @State private var isCorrectAnswer = false
@@ -58,7 +62,8 @@ struct QuizView: View {
                     Text(isAnswered && isCorrectAnswer ? "4 poprawne" : "3 poprawne")
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                        .foregroundColor(Color(hex: "17794A"))                 }
+                        .foregroundColor(Color(hex: "17794A"))
+                }
                 
                 ProgressView(value: 0.4)
                     .tint(Color(hex: "2F5BEA"))
@@ -142,12 +147,15 @@ struct QuizView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             
-            // 5. Przycisk "Dalej"
+            // 5. Przycisk zakończenia quizu i zapisu postępu
             Button(action: {
-                // Przejście do kolejnego pytania lub Ekranu 07 Profil
-                print("Następne pytanie")
+                if !isCompleted {
+                    isCompleted = true
+                    progressManager.completeLesson(wordsCount: isCorrectAnswer ? 1 : 0)
+                }
+                dismiss()
             }) {
-                Text("Dalej")
+                Text("Zakończ quiz")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -159,10 +167,10 @@ struct QuizView: View {
             .padding(.horizontal)
             .padding(.bottom)
         }
-        .background(Color(hex: "F5F7FC")) // Tło aplikacji z dokumentacji
+        .background(Color(hex: "F5F7FC").ignoresSafeArea())
         .navigationTitle("Quiz: Jedzenie")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar) // Ukrycie Tab Baru dla skupienia na zadaniu
+        .toolbar(.hidden, for: .tabBar)
     }
     
     private func borderColor(for option: QuizOption, isSelected: Bool) -> Color {
@@ -171,7 +179,7 @@ struct QuizView: View {
     }
     
     private func handleSelection(_ option: QuizOption) {
-        guard !isAnswered else { return } // Blokada ponownego kliknięcia
+        guard !isAnswered else { return }
         
         selectedOptionId = option.id
         isCorrectAnswer = option.isCorrect
@@ -219,5 +227,6 @@ extension Color {
 #Preview {
     NavigationStack {
         QuizView()
+            .environmentObject(ProgressManager())
     }
 }

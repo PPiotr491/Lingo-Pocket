@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct LingoApp: App {
+    @StateObject private var progressManager = ProgressManager()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(progressManager)
         }
     }
 }

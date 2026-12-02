@@ -2,10 +2,13 @@ import SwiftUI
 
 /// Ekran główny aplikacji (po onboardingu).
 struct HomeView: View {
-    // TODO - podmienić na prawdziwe dane użytkownika
-    var username: String = "Username"
-    var streakDays: Int = 0
+    @EnvironmentObject var progressManager: ProgressManager
+    
+    var username: String = "Ola"
     var categories: [Category]
+    
+    @State private var animatedProgress: Double = 0
+    @State private var isFlamePulsing = false
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: 16),
@@ -16,7 +19,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
-                continueCard
+                dailyGoalCard
                 categoriesSection
             }
             .padding(.horizontal, 16)
@@ -25,15 +28,27 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.lingoBackground.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
+        .onAppear {
+            progressManager.refreshDailyState()
+            isFlamePulsing = true
+            withAnimation(.easeOut(duration: 0.5)) {
+                animatedProgress = progressManager.progressRatio
+            }
+        }
+        .onChange(of: progressManager.progressRatio) { _, newValue in
+            withAnimation(.easeOut(duration: 0.5)) {
+                animatedProgress = newValue
+            }
+        }
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Cześć, **\(username)**")
+                Text("Cześć, **\(username)!**")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(Color.lingoTextPrimary)
-                Text("Kontynuuj naukę języka")
+                Text("Kontynuuj naukę angielskiego")
                     .font(.system(size: 17))
                     .foregroundStyle(Color.lingoTextSecondary)
             }
@@ -44,7 +59,7 @@ struct HomeView: View {
         }
     }
 
-    /// Pigułka „Seria dni”: płomień + licznik na bursztynowym tle.
+    /// Pigułka „Seria dni”: płomień + dynamiczny licznik z ProgressManagera.
     private var streakBadge: some View {
         HStack(spacing: 8) {
             Image("icon-flame")
@@ -52,8 +67,11 @@ struct HomeView: View {
                 .scaledToFit()
                 .frame(width: 8.67, height: 13)
                 .frame(width: 20, height: 20)
+                .scaleEffect(isFlamePulsing ? 1.1 : 1.0)
+                .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: isFlamePulsing)
                 .accessibilityHidden(true)
-            Text("\(streakDays) dni")
+            
+            Text("\(progressManager.currentStreak) dni")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color.lingoWarningText)
         }
@@ -61,7 +79,56 @@ struct HomeView: View {
         .padding(.vertical, 8)
         .background(Color.lingoWarningSoft, in: Capsule())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Seria: \(streakDays) dni")
+        .accessibilityLabel("Seria: \(progressManager.currentStreak) dni")
+    }
+
+    /// Karta „Cel na dziś” zastępująca dawną „Dzisiejszą lekcję”.
+    private var dailyGoalCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Cel na dziś")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.lingoTextPrimary)
+
+                Spacer()
+
+                // Kliknięcie pozwala szybko zmienić dzienny cel (2, 3, 5 lub 7 lekcji)
+                Menu {
+                    ForEach([2, 3, 5, 7], id: \.self) { goal in
+                        Button("\(goal) \(goal < 5 ? "lekcje" : "lekcji") dziennie") {
+                            progressManager.updateDailyGoal(goal)
+                        }
+                    }
+                } label: {
+                    Text("\(progressManager.lessonsCompletedToday) z \(progressManager.dailyGoal) lekcji")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Color.lingoAccent)
+                }
+            }
+
+            // Pasek postępu
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.lingoAccentSoft)
+                        .frame(height: 8)
+
+                    Capsule()
+                        .fill(Color.lingoAccent)
+                        .frame(width: geometry.size.width * animatedProgress, height: 8)
+                }
+            }
+            .frame(height: 8)
+
+            Text(progressManager.statusMessage)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.lingoTextSecondary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.lingoSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .lingoCardShadow()
     }
 
     private var categoriesSection: some View {
@@ -79,23 +146,6 @@ struct HomeView: View {
                 }
             }
         }
-    }
-
-    private var continueCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Dzisiejsza lekcja")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Color.lingoTextPrimary)
-            Text("Krótka lekcja zajmie około 10 minut.")
-                .font(.system(size: 15))
-                .foregroundStyle(Color.lingoTextSecondary)
-            // Akcja zostanie podpięta, gdy powstanie ekran lekcji.
-            Button("Kontynuuj") {}
-                .buttonStyle(PrimaryButtonStyle())
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.lingoAccentSoft, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -137,7 +187,8 @@ struct CategoryTile: View {
 
 #Preview {
     NavigationStack {
-        HomeView(streakDays: 7, categories: ContentViewModel().categories)
+        HomeView(categories: ContentViewModel().categories)
+            .environmentObject(ProgressManager())
             .navigationDestination(for: ContentView.Route.self) { route in
                 if case .lessons(let category) = route {
                     LessonListView(category: category)
