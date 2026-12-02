@@ -18,7 +18,9 @@
             "imageName": "word-apple",
             "audioName": "apple"
           }
-        ]
+        ],
+        "type": "flashcards",
+        "imageName": "lesson-breakfast"
       },
       {
         "id": "les_2",
@@ -35,7 +37,47 @@
             { "start": 3.5, "end": 7.0, "en": "Sure. Anything else?", "pl": "Jasne. Coś jeszcze?" },
             { "start": 7.0, "end": 10.0, "en": "No, thank you. How much is it?", "pl": "Nie, dziękuję. Ile płacę?" }
           ]
-        }
+        },
+        "type": "video",
+        "imageName": "lesson-cafe"
+      },
+      {
+        "id": "les_3",
+        "title": "Na targu",
+        "level": "A1",
+        "durationMinutes": 5,
+        "words": [
+          { "id": "word_2", "englishTerm": "tomato", "transcription": "/təˈmɑː.təʊ/", "translation": "pomidor", "imageName": "word-apple", "audioName": "tomato" },
+          { "id": "word_3", "englishTerm": "banana", "transcription": "/bəˈnɑː.nə/", "translation": "banan", "imageName": "word-apple", "audioName": "banana" },
+          { "id": "word_4", "englishTerm": "cheese", "transcription": "/tʃiːz/", "translation": "ser", "imageName": "word-apple", "audioName": "cheese" }
+        ],
+        "type": "matching",
+        "imageName": "lesson-market"
+      },
+      {
+        "id": "les_4",
+        "title": "W restauracji",
+        "level": "A2",
+        "durationMinutes": 7,
+        "words": [
+          { "id": "word_5", "englishTerm": "menu", "transcription": "/ˈmen.juː/", "translation": "karta dań", "imageName": "word-apple", "audioName": "menu" },
+          { "id": "word_6", "englishTerm": "bill", "transcription": "/bɪl/", "translation": "rachunek", "imageName": "word-apple", "audioName": "bill" }
+        ],
+        "type": "flashcards",
+        "imageName": "lesson-restaurant"
+      },
+      {
+        "id": "les_5",
+        "title": "Zakupy spożywcze",
+        "level": "A2",
+        "durationMinutes": 6,
+        "words": [
+          { "id": "word_7", "englishTerm": "bread", "transcription": "/bred/", "translation": "chleb", "imageName": "word-apple", "audioName": "bread" },
+          { "id": "word_8", "englishTerm": "milk", "transcription": "/mɪlk/", "translation": "mleko", "imageName": "word-apple", "audioName": "milk" },
+          { "id": "word_9", "englishTerm": "basket", "transcription": "/ˈbɑː.skɪt/", "translation": "koszyk", "imageName": "word-apple", "audioName": "basket" }
+        ],
+        "type": "matching",
+        "imageName": "lesson-groceries"
       }
     ]
   },
