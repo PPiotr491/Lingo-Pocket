@@ -22,6 +22,8 @@ extension Color {
     static let lingoWarningSoft = Color(hex: 0xFFF4DC)
     static let lingoWarningText = Color(hex: 0x8A5300)
     static let lingoCardShadow = Color(hex: 0x14192B).opacity(0.08)
+    /// Sukces (np. „Ukończone”), kontrast 5,4 : 1 na białym.
+    static let lingoSuccess = Color(hex: 0x17794A)
     /// Tło napisu na filmie: półprzezroczysta czerń pod białym tekstem.
     static let lingoCaptionBackground = Color.black.opacity(0.6)
 }
