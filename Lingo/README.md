@@ -1,6 +1,6 @@
 TODO:
 **Lekcja z dopasowaniem znaczeń**
-Ekran z listą lekcji (Kaźdy typ lekcji osobno)
+**Ekran z listą lekcji (Kaźdy typ lekcji osobno)**
 Statystyki na koniec lekcji
 Profil
 Wieciej danych JSON do lekcji
@@ -18,6 +18,7 @@ Zbieranie statystyk
 Pozbyć się hardcodowanych danych
 **w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'**
 Wybieranie 'celu na dziś' na starcie aplikacji i w ustawieniach (streak zwiększa się po zrobieniu celu)
+*Notatka:* logika streaka i celu dnia jest na branchu `streak` (`ProgressManager`) i nie jest jeszcze w `main`. Ekrany lekcji mają zgłaszać ukończenie przez `LessonProgressStore.markCompleted(lesson)`, a po mergu `streak` hook `onCompleted` przekaże je do `ProgressManager.completeLesson`.
 
 
 

@@ -16,6 +16,68 @@ struct Lesson: Codable, Identifiable, Hashable {
     let durationMinutes: Int
     let words: [Word]
     let video: VideoContent?
+    /// Rodzaj lekcji – decyduje, który ekran otwiera wiersz na liście.
+    let type: LessonType
+    /// Miniatura lekcji na liście (assety `lesson-*`).
+    let imageName: String
+}
+
+enum LessonType: String, Codable, Hashable {
+    case flashcards, video, matching, quiz
+
+    var label: String {
+        switch self {
+        case .flashcards: return "Fiszki"
+        case .video: return "Wideo"
+        case .matching: return "Dopasowanie"
+        case .quiz: return "Quiz"
+        }
+    }
+}
+
+/// Filtr poziomu na liście lekcji.
+enum LessonFilter: CaseIterable, Hashable {
+    case all, a1, a2
+
+    var label: String {
+        switch self {
+        case .all: return "Wszystkie"
+        case .a1: return "A1"
+        case .a2: return "A2"
+        }
+    }
+
+    func matches(_ lesson: Lesson) -> Bool {
+        switch self {
+        case .all: return true
+        case .a1: return lesson.level == "A1"
+        case .a2: return lesson.level == "A2"
+        }
+    }
+}
+
+/// Postęp kategorii: ile lekcji ukończono z wszystkich.
+struct CategoryProgress: Equatable {
+    let completed: Int
+    let total: Int
+
+    var percent: Int {
+        guard total > 0 else { return 0 }
+        return Int((Double(completed) / Double(total) * 100).rounded())
+    }
+
+    var text: String {
+        "Ukończono \(completed) z \(total) lekcji"
+    }
+}
+
+/// Odmiana rzeczownika po liczbie: one (1), few (2–4 poza 12–14), many (reszta).
+func polishPlural(_ count: Int, one: String, few: String, many: String) -> String {
+    let lastDigit = count % 10
+    let lastTwo = count % 100
+    if count == 1 { return one }
+    if (2...4).contains(lastDigit) && !(12...14).contains(lastTwo) { return few }
+    return many
 }
 
 struct Category: Codable, Identifiable, Hashable {
@@ -36,6 +98,12 @@ extension Category {
             return "\(count) lekcje"
         }
         return "\(count) lekcji"
+    }
+
+    /// Postęp liczony tylko z lekcji tej kategorii (id spoza niej są ignorowane).
+    func progress(completedIDs: Set<String>) -> CategoryProgress {
+        let done = lessons.filter { completedIDs.contains($0.id) }.count
+        return CategoryProgress(completed: done, total: lessons.count)
     }
 }
 
@@ -85,6 +153,20 @@ extension Lesson {
             return "\(count) nowe słówka"
         }
         return "\(count) nowych słówek"
+    }
+
+    /// „1 słówko”, „2 słówka”, „5 słówek”; brak słówek → nil.
+    var wordCountText: String? {
+        let count = words.count
+        guard count > 0 else { return nil }
+        return "\(count) " + polishPlural(count, one: "słówko", few: "słówka", many: "słówek")
+    }
+
+    /// Opis w wierszu listy, np. „8 słówek · 5 min · Fiszki” (bez segmentu słówek, gdy ich brak).
+    var metaText: String {
+        [wordCountText, "\(durationMinutes) min", type.label]
+            .compactMap { $0 }
+            .joined(separator: " · ")
     }
 }
 

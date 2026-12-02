@@ -195,4 +195,5 @@ struct CategoryTile: View {
                 }
             }
     }
+    .environment(LessonProgressStore())
 }
