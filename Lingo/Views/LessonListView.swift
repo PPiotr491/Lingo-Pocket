@@ -144,16 +144,16 @@ private struct LessonRow: View {
                 Text(lesson.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.lingoTextPrimary)
-                HStack(spacing: 4) {
-                    Text(lesson.metaText)
-                        .foregroundStyle(Color.lingoTextSecondary)
-                    if isCompleted {
-                        Text("· Ukończone")
-                            .foregroundStyle(Color.lingoSuccess)
-                    }
+                Text(lesson.metaText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.lingoTextSecondary)
+                    .lineLimit(1)
+                // Osobna linia, żeby „Ukończone” nie było ucinane przy dłuższym opisie.
+                if isCompleted {
+                    Label("Ukończone", systemImage: "checkmark.circle.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.lingoSuccess)
                 }
-                .font(.system(size: 13))
-                .lineLimit(1)
             }
 
             Spacer(minLength: 8)

@@ -116,6 +116,8 @@ struct MatchingLessonView: View {
         .background(Color.lingoBackground.ignoresSafeArea())
         .navigationTitle(lesson.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Na podsumowaniu wyjście tylko przez „Zakończ lekcję”, żeby ukończenie zawsze trafiło do onComplete.
+        .navigationBarBackButtonHidden(isLessonFinished)
         .toolbar(.hidden, for: .tabBar)
         .onAppear {
             if leftWords.isEmpty {
