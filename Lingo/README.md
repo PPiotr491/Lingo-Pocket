@@ -1,6 +1,6 @@
 TODO:
 **Lekcja z dopasowaniem znaczeń**
-Ekran z listą lekcji (Kaźdy typ lekcji osobno)
+**Ekran z listą lekcji (Kaźdy typ lekcji osobno)**
 Statystyki na koniec lekcji
 Profil
 Wieciej danych JSON do lekcji
