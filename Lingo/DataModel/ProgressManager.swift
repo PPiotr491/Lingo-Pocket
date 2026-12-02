@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 final class ProgressManager: ObservableObject {
     @AppStorage("dailyGoal") var dailyGoal: Int = 5
