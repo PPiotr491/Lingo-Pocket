@@ -122,7 +122,8 @@ struct QuizView: View {
                         handleSelection(option, in: question)
                     }
                     .accessibilityElement()
-                    .accessibilityLabel(option.word)
+                    // Polska nazwa opisuje obrazek, a nie zdradza angielskiego słowa z pytania.
+                    .accessibilityLabel(option.translation)
                     .accessibilityAddTraits(.isButton)
                 }
             }
@@ -140,6 +141,8 @@ struct QuizView: View {
                 if session.isLastQuestion {
                     finishQuiz()
                 } else {
+                    // Zerowanie bez animacji: każde pytanie trzęsie się tak samo (0 → 1), a nie coraz szybciej.
+                    shakeTrigger = 0
                     session.advance()
                 }
             }
