@@ -27,17 +27,16 @@ struct ContentView: View {
                 case .lessons(let category):
                     LessonListView(category: category)
                 case .flashcards(let lesson):
-                    // Tymczasowo pierwsze słówko; talia całej lekcji to osobny krok.
-                    if let word = lesson.words.first {
-                        FlashcardsView(currentWord: word) {
-                            progressStore.markCompleted(lesson)
-                        }
-                    } else {
+                    if lesson.words.isEmpty {
                         Text("Ta lekcja nie ma jeszcze słówek")
                             .font(.system(size: 17))
                             .foregroundStyle(Color.lingoTextSecondary)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .background(Color.lingoBackground.ignoresSafeArea())
+                    } else {
+                        FlashcardsView(lesson: lesson) {
+                            progressStore.markCompleted(lesson)
+                        }
                     }
                 case .video(let lesson):
                     VideoLessonView(lesson: lesson) {
