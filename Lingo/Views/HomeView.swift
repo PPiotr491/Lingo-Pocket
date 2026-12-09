@@ -44,6 +44,17 @@ struct HomeView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
+            // Awatar otwiera ekran Profil.
+            NavigationLink(value: ContentView.Route.profile(username: username)) {
+                Image("profile-avatar")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 44, height: 44)
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Profil")
+
             VStack(alignment: .leading, spacing: 4) {
                 Text("Cześć, **\(username)!**")
                     .font(.system(size: 28, weight: .bold))
@@ -190,8 +201,13 @@ struct CategoryTile: View {
         HomeView(categories: ContentViewModel().categories)
             .environmentObject(ProgressManager())
             .navigationDestination(for: ContentView.Route.self) { route in
-                if case .lessons(let category) = route {
+                switch route {
+                case .lessons(let category):
                     LessonListView(category: category)
+                case .profile(let username):
+                    ProfileView(username: username)
+                default:
+                    EmptyView()
                 }
             }
     }

@@ -51,6 +51,8 @@ struct ContentView: View {
                     QuizView(lesson: lesson) {
                         progressStore.markCompleted(lesson)
                     }
+                case .profile(let username):
+                    ProfileView(username: username)
                 }
             }
         }

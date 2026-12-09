@@ -8,6 +8,8 @@ enum AppRoute: Hashable {
     case video(Lesson)
     case matching(Lesson)
     case quiz(Lesson)
+    /// Ekran 07 – Profil; imię z nagłówka HomeView.
+    case profile(username: String)
 
     /// Ekran otwierany z wiersza listy lekcji – każdy typ lekcji ma swój ekran.
     static func route(for lesson: Lesson) -> AppRoute {
