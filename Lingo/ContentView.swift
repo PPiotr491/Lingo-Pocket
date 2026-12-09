@@ -39,9 +39,14 @@ struct ContentView: View {
                         }
                     }
                 case .video(let lesson):
-                    VideoLessonView(lesson: lesson) {
-                        progressStore.markCompleted(lesson)
-                    }
+                    VideoLessonView(
+                        lesson: lesson,
+                        onComplete: { progressStore.markCompleted(lesson) },
+                        // Film ze słówkami → dopasowanie w miejsce filmu (krok tej samej lekcji).
+                        onContinue: AppRoute.nextStep(after: lesson) == nil ? nil : {
+                            path = AppRoute.path(path, continuingFrom: lesson)
+                        }
+                    )
                 case .matching(let lesson):
                     MatchingLessonView(lesson: lesson) { _ in
                         progressStore.markCompleted(lesson)
