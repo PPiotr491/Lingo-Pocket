@@ -75,6 +75,10 @@ check(cafe.video?.title == "W kawiarni – zamawiamy kawę")
 check(cafe.video?.subtitles.count == 3)
 check(cafe.video?.subtitle(at: 8.0, language: .polish) == "Nie, dziękuję. Ile płacę?")
 check(cats[0].lessons[0].video == nil)
+check(cafe.words.map(\.englishTerm) == ["coffee", "milk", "please", "thank you", "how much"], "słówka z filmu")
+check(cats[0].lessons[0].words.count == 5, "Śniadanie: 5 słówek")
+let wordIDs = cats.flatMap(\.lessons).flatMap(\.words).map(\.id)
+check(Set(wordIDs).count == wordIDs.count, "unikalne id słówek")
 
 // lekcja quizu z data.json
 let quizLesson = cats[0].lessons[5]

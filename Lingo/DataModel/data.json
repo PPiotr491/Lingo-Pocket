@@ -17,7 +17,11 @@
             "translation": "jabłko",
             "imageName": "word-apple",
             "audioName": "apple"
-          }
+          },
+          { "id": "word_15", "englishTerm": "bread", "transcription": "/bred/", "translation": "chleb", "imageName": "quiz-bread", "audioName": "bread" },
+          { "id": "word_16", "englishTerm": "cheese", "transcription": "/tʃiːz/", "translation": "ser", "imageName": "quiz-cheese", "audioName": "cheese" },
+          { "id": "word_17", "englishTerm": "banana", "transcription": "/bəˈnɑː.nə/", "translation": "banan", "imageName": "quiz-banana", "audioName": "banana" },
+          { "id": "word_18", "englishTerm": "tomato", "transcription": "/təˈmɑː.təʊ/", "translation": "pomidor", "imageName": "quiz-tomato", "audioName": "tomato" }
         ],
         "type": "flashcards",
         "imageName": "lesson-breakfast"
@@ -27,7 +31,13 @@
         "title": "W kawiarni",
         "level": "A1",
         "durationMinutes": 6,
-        "words": [],
+        "words": [
+          { "id": "word_10", "englishTerm": "coffee", "transcription": "/ˈkɒf.i/", "translation": "kawa", "imageName": "word-apple", "audioName": "coffee" },
+          { "id": "word_11", "englishTerm": "milk", "transcription": "/mɪlk/", "translation": "mleko", "imageName": "word-apple", "audioName": "milk" },
+          { "id": "word_12", "englishTerm": "please", "transcription": "/pliːz/", "translation": "proszę", "imageName": "word-apple", "audioName": "please" },
+          { "id": "word_13", "englishTerm": "thank you", "transcription": "/ˈθæŋk juː/", "translation": "dziękuję", "imageName": "word-apple", "audioName": "thank_you" },
+          { "id": "word_14", "englishTerm": "how much", "transcription": "/haʊ ˈmʌtʃ/", "translation": "ile", "imageName": "word-apple", "audioName": "how_much" }
+        ],
         "video": {
           "fileName": "cafe_lesson",
           "title": "W kawiarni – zamawiamy kawę",

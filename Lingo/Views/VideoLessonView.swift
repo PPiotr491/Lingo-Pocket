@@ -11,6 +11,8 @@ struct VideoLessonView: View {
     let lesson: Lesson
     /// Wywoływany przy ukończeniu lekcji; zapis postępu podpina `ContentView`.
     let onComplete: (() -> Void)?
+    /// „Przejdź do lekcji” po filmie ze słówkami; podmianę ekranu na dopasowanie robi `ContentView`.
+    let onContinue: (() -> Void)?
 
     /// Adres filmu w paczce aplikacji; nil, gdy lekcja nie ma filmu albo pliku brak.
     private let videoURL: URL?
@@ -23,9 +25,10 @@ struct VideoLessonView: View {
     /// Czy odtwarzacz jest w pełnym ekranie (ustawia delegat odtwarzacza).
     @State private var fullScreen = PlayerFullScreenState()
 
-    init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
+    init(lesson: Lesson, onComplete: (() -> Void)? = nil, onContinue: (() -> Void)? = nil) {
         self.lesson = lesson
         self.onComplete = onComplete
+        self.onContinue = onContinue
         if let video = lesson.video {
             videoURL = Bundle.main.url(forResource: video.fileName, withExtension: "mp4")
         } else {
@@ -45,15 +48,21 @@ struct VideoLessonView: View {
                     messageFrame("Ta lekcja nie ma jeszcze wideo.")
                 }
 
-                // Zgłasza ukończenie i wraca do listy lekcji (później można tu podpiąć przejście do quizu).
-                Button("Zakończ lekcję") {
-                    if !hasReportedCompletion {
-                        hasReportedCompletion = true
-                        onComplete?()
+                if !lesson.words.isEmpty, let onContinue {
+                    // Film ze słówkami prowadzi do dopasowania; ukończenie zgłasza dopiero dopasowanie.
+                    Button("Przejdź do lekcji", action: onContinue)
+                        .buttonStyle(PrimaryButtonStyle())
+                } else {
+                    // Film bez słówek: zgłasza ukończenie i wraca do listy lekcji.
+                    Button("Zakończ lekcję") {
+                        if !hasReportedCompletion {
+                            hasReportedCompletion = true
+                            onComplete?()
+                        }
+                        dismiss()
                     }
-                    dismiss()
+                    .buttonStyle(PrimaryButtonStyle())
                 }
-                .buttonStyle(PrimaryButtonStyle())
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
