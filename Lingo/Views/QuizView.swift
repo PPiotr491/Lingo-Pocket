@@ -1,15 +1,6 @@
 import SwiftUI
 import AVFoundation
 
-// Struktura pojedynczej opcji w quizie
-struct QuizOption: Identifiable {
-    let id = UUID()
-    let word: String
-    let translation: String
-    let imageName: String
-    let isCorrect: Bool
-}
-
 // Modyfikator realizujący efekt "shake"
 struct ShakeEffect: GeometryEffect {
     var amount: CGFloat = 10
@@ -23,71 +14,85 @@ struct ShakeEffect: GeometryEffect {
     }
 }
 
+/// Ekran 06 – Quiz: pytania losowane z puli słów lekcji (`lesson.quiz`).
 struct QuizView: View {
-    @EnvironmentObject var progressManager: ProgressManager
-    @Environment(\.dismiss) private var dismiss
-    @State private var isCompleted = false
+    let lesson: Lesson
+    /// Wywoływany po „Zakończ quiz” na ostatnim pytaniu.
+    var onComplete: (() -> Void)? = nil
 
-    @State private var selectedOptionId: UUID? = nil
-    @State private var isAnswered = false
-    @State private var isCorrectAnswer = false
+    @Environment(\.dismiss) private var dismiss
+    /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
+    @State private var hasReportedCompletion = false
+    /// Losowanie pytań raz na wizytę – odświeżenie widoku nie tasuje ich od nowa.
+    @State private var session: QuizSession
     @State private var shakeTrigger: CGFloat = 0
     @State private var audioPlayer: AVAudioPlayer?
-    
-    // Przykładowe dane pytania zgodnie z makietą (Ekran 06)
-    let questionTerm = "cheese"
-    let correctTranslation = "ser"
-    let options: [QuizOption] = [
-        QuizOption(word: "bread", translation: "chleb", imageName: "quiz-bread", isCorrect: false),
-        QuizOption(word: "cheese", translation: "ser", imageName: "quiz-cheese", isCorrect: true),
-        QuizOption(word: "banana", translation: "banan", imageName: "quiz-banana", isCorrect: false),
-        QuizOption(word: "tomato", translation: "pomidor", imageName: "quiz-tomato", isCorrect: false)
-    ]
-    
+
+    init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
+        self.lesson = lesson
+        self.onComplete = onComplete
+        _session = State(initialValue: QuizSession(words: lesson.quiz?.words ?? []))
+    }
+
     let columns = [
         GridItem(.flexible(), spacing: 16),
         GridItem(.flexible(), spacing: 16)
     ]
-    
+
     var body: some View {
+        Group {
+            if let question = session.currentQuestion {
+                questionView(question)
+            } else {
+                emptyStateView
+            }
+        }
+        .background(Color(hex: "F5F7FC").ignoresSafeArea())
+        .navigationTitle(lesson.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+    }
+
+    private func questionView(_ question: QuizQuestion) -> some View {
         VStack(spacing: 20) {
-            
+
             // 1. Pasek postępu i licznik poprawnych odpowiedzi
             VStack(spacing: 8) {
                 HStack {
-                    Text("Pytanie 4 z 10")
+                    Text(session.progressText)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     Spacer()
-                    Text(isAnswered && isCorrectAnswer ? "4 poprawne" : "3 poprawne")
+                    Text(session.correctText)
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundColor(Color(hex: "17794A"))
                 }
-                
-                ProgressView(value: 0.4)
+
+                ProgressView(value: session.progressValue)
                     .tint(Color(hex: "2F5BEA"))
             }
             .padding(.horizontal)
-            
+
             // 2. Pytanie główne
             VStack(spacing: 6) {
-                Text("Który obrazek to „\(questionTerm)”?")
+                Text("Który obrazek to „\(question.answer.word)”?")
                     .font(.title2)
                     .bold()
                     .multilineTextAlignment(.center)
-                
+
                 Text("Dotknij właściwego zdjęcia")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
             .padding(.top, 8)
-            
+
             // 3. Siatka 2x2 ze zdjęciami
             LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(options) { option in
-                    let isSelected = selectedOptionId == option.id
-                    
+                ForEach(question.options) { option in
+                    let isSelected = session.selectedOptionID == option.id
+                    let isCorrect = option.id == question.answer.id
+
                     ZStack(alignment: .topTrailing) {
                         Image(option.imageName)
                             .resizable()
@@ -97,106 +102,126 @@ struct QuizView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16)
-                                    .stroke(borderColor(for: option, isSelected: isSelected), lineWidth: isSelected ? 4 : 0)
+                                    .stroke(borderColor(isCorrect: isCorrect, isSelected: isSelected), lineWidth: isSelected ? 4 : 0)
                             )
-                        
+
                         // Ikona statusu w prawym górnym rogu wybranego kafelka
                         if isSelected {
-                            Image(systemName: option.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                                 .font(.title2)
-                                .foregroundColor(option.isCorrect ? Color(hex: "17794A") : Color(hex: "C62828"))
+                                .foregroundColor(isCorrect ? Color(hex: "17794A") : Color(hex: "C62828"))
                                 .background(Circle().fill(Color.white))
                                 .padding(10)
                         }
                     }
                     // Sprężyna przy poprawnej odpowiedzi
-                    .scaleEffect(isSelected && option.isCorrect ? 1.05 : 1.0)
+                    .scaleEffect(isSelected && isCorrect ? 1.05 : 1.0)
                     // Efekt "shake" przy błędnej odpowiedzi
-                    .modifier(ShakeEffect(animatableData: isSelected && !option.isCorrect ? shakeTrigger : 0))
+                    .modifier(ShakeEffect(animatableData: isSelected && !isCorrect ? shakeTrigger : 0))
                     .onTapGesture {
-                        handleSelection(option)
+                        handleSelection(option, in: question)
                     }
+                    .accessibilityElement()
+                    // Polska nazwa opisuje obrazek, a nie zdradza angielskiego słowa z pytania.
+                    .accessibilityLabel(option.translation)
+                    .accessibilityAddTraits(.isButton)
                 }
             }
             .padding(.horizontal)
-            
+
             Spacer()
-            
+
             // 4. Baner informacji zwrotnej (wjeżdża od dołu)
-            if isAnswered {
-                HStack(spacing: 12) {
-                    Image(systemName: isCorrectAnswer ? "checkmark" : "xmark")
-                        .font(.headline)
-                        .foregroundColor(isCorrectAnswer ? Color(hex: "17794A") : Color(hex: "C62828"))
-                    
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(isCorrectAnswer ? "Świetnie!" : "Prawie!")
-                            .font(.headline)
-                            .foregroundColor(isCorrectAnswer ? Color(hex: "17794A") : Color(hex: "C62828"))
-                        
-                        Text("\(questionTerm) = \(correctTranslation)")
-                            .font(.subheadline)
-                            .foregroundColor(.primary)
-                    }
-                    Spacer()
-                }
-                .padding()
-                .background(isCorrectAnswer ? Color(hex: "17794A").opacity(0.12) : Color(hex: "C62828").opacity(0.12))
-                .cornerRadius(12)
-                .padding(.horizontal)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            if session.isAnswered {
+                feedbackBanner(question)
             }
-            
-            // 5. Przycisk zakończenia quizu i zapisu postępu
-            Button(action: {
-                if !isCompleted {
-                    isCompleted = true
-                    progressManager.completeLesson(wordsCount: isCorrectAnswer ? 1 : 0)
+
+            // 5. „Dalej” albo, po ostatnim pytaniu, „Zakończ quiz”
+            Button(session.isLastQuestion ? "Zakończ quiz" : "Dalej") {
+                if session.isLastQuestion {
+                    finishQuiz()
+                } else {
+                    // Zerowanie bez animacji: każde pytanie trzęsie się tak samo (0 → 1), a nie coraz szybciej.
+                    shakeTrigger = 0
+                    session.advance()
                 }
-                dismiss()
-            }) {
-                Text("Zakończ quiz")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(isAnswered ? Color(hex: "2F5BEA") : Color.gray.opacity(0.3))
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
             }
-            .disabled(!isAnswered)
+            .buttonStyle(PrimaryButtonStyle())
+            // PrimaryButtonStyle nie ma wyglądu wyłączonego – przygaszamy przed odpowiedzią.
+            .opacity(session.isAnswered ? 1 : 0.4)
+            .disabled(!session.isAnswered)
             .padding(.horizontal)
             .padding(.bottom)
         }
-        .background(Color(hex: "F5F7FC").ignoresSafeArea())
-        .navigationTitle("Quiz: Jedzenie")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
     }
-    
-    private func borderColor(for option: QuizOption, isSelected: Bool) -> Color {
+
+    private func feedbackBanner(_ question: QuizQuestion) -> some View {
+        let isCorrect = session.isCurrentAnswerCorrect
+        return HStack(spacing: 12) {
+            Image(systemName: isCorrect ? "checkmark" : "xmark")
+                .font(.headline)
+                .foregroundColor(isCorrect ? Color(hex: "17794A") : Color(hex: "C62828"))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isCorrect ? "Świetnie!" : "Prawie!")
+                    .font(.headline)
+                    .foregroundColor(isCorrect ? Color(hex: "17794A") : Color(hex: "C62828"))
+
+                Text("\(question.answer.word) = \(question.answer.translation)")
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+            }
+            Spacer()
+        }
+        .padding()
+        .background(isCorrect ? Color(hex: "17794A").opacity(0.12) : Color(hex: "C62828").opacity(0.12))
+        .cornerRadius(12)
+        .padding(.horizontal)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    private var emptyStateView: some View {
+        VStack {
+            Spacer()
+            Text("Ten quiz nie ma jeszcze pytań")
+                .font(.system(size: 16))
+                .foregroundStyle(Color.lingoTextSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func borderColor(isCorrect: Bool, isSelected: Bool) -> Color {
         guard isSelected else { return .clear }
-        return option.isCorrect ? Color(hex: "17794A") : Color(hex: "C62828")
+        return isCorrect ? Color(hex: "17794A") : Color(hex: "C62828")
     }
-    
-    private func handleSelection(_ option: QuizOption) {
-        guard !isAnswered else { return }
-        
-        selectedOptionId = option.id
-        isCorrectAnswer = option.isCorrect
-        
-        if option.isCorrect {
+
+    private func handleSelection(_ option: QuizWord, in question: QuizQuestion) {
+        guard !session.isAnswered else { return }
+
+        if option.id == question.answer.id {
             playDingSound()
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
-                isAnswered = true
+                session.select(option)
             }
         } else {
             withAnimation(.easeInOut(duration: 0.4)) {
-                isAnswered = true
+                session.select(option)
                 shakeTrigger += 1
             }
         }
     }
-    
+
+    private func finishQuiz() {
+        if !hasReportedCompletion {
+            hasReportedCompletion = true
+            onComplete?()
+        }
+        dismiss()
+    }
+
     private func playDingSound() {
         guard let url = Bundle.main.url(forResource: "ding", withExtension: "m4a") else {
             print("Nie znaleziono pliku: ding.m4a")
@@ -226,7 +251,8 @@ extension Color {
 
 #Preview {
     NavigationStack {
-        QuizView()
-            .environmentObject(ProgressManager())
+        if let lesson = ContentViewModel().categories.flatMap(\.lessons).first(where: { $0.type == .quiz }) {
+            QuizView(lesson: lesson)
+        }
     }
 }

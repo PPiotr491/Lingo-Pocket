@@ -47,6 +47,10 @@ struct ContentView: View {
                     MatchingLessonView(lesson: lesson) { _ in
                         progressStore.markCompleted(lesson)
                     }
+                case .quiz(let lesson):
+                    QuizView(lesson: lesson) {
+                        progressStore.markCompleted(lesson)
+                    }
                 case .profile(let username):
                     ProfileView(username: username)
                 }

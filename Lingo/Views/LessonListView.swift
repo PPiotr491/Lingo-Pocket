@@ -37,18 +37,14 @@ struct LessonListView: View {
         } else {
             LazyVStack(spacing: 12) {
                 ForEach(Array(visibleLessons.enumerated()), id: \.element.id) { index, lesson in
-                    let row = LessonRow(
-                        lesson: lesson,
-                        index: index,
-                        isCompleted: progressStore.isCompleted(lesson)
-                    )
-                    // Quiz nie ma jeszcze ekranu sterowanego lekcją – wiersz bez nawigacji.
-                    if let route = AppRoute.route(for: lesson) {
-                        NavigationLink(value: route) { row }
-                            .buttonStyle(.plain)
-                    } else {
-                        row
+                    NavigationLink(value: AppRoute.route(for: lesson)) {
+                        LessonRow(
+                            lesson: lesson,
+                            index: index,
+                            isCompleted: progressStore.isCompleted(lesson)
+                        )
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -127,10 +123,6 @@ private struct LessonRow: View {
 
     @State private var visible = false
 
-    private var isNavigable: Bool {
-        AppRoute.route(for: lesson) != nil
-    }
-
     var body: some View {
         HStack(spacing: 12) {
             Image(lesson.imageName)
@@ -158,12 +150,10 @@ private struct LessonRow: View {
 
             Spacer(minLength: 8)
 
-            if isNavigable {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.lingoTextSecondary)
-                    .accessibilityHidden(true)
-            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color.lingoTextSecondary)
+                .accessibilityHidden(true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,7 +162,7 @@ private struct LessonRow: View {
         .lingoCardShadow()
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isNavigable ? .isButton : [])
+        .accessibilityAddTraits(.isButton)
         .opacity(visible ? 1 : 0)
         .offset(y: visible ? 0 : 12)
         .onAppear {

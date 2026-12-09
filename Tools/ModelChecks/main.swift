@@ -10,14 +10,14 @@ func check(_ condition: Bool, _ message: String = "", line: Int = #line) {
 
 // Pomocnik: Category z n pustymi lekcjami
 func category(lessons n: Int) -> Category {
-    let lessons = (0..<n).map { Lesson(id: "l\($0)", title: "Lekcja \($0)", level: "A1", durationMinutes: 5, words: [], video: nil) }
+    let lessons = (0..<n).map { Lesson(id: "l\($0)", title: "Lekcja \($0)", level: "A1", durationMinutes: 5, words: [], video: nil, type: .flashcards, imageName: "lesson-breakfast") }
     return Category(id: "c", title: "Test", imageName: "img", lessons: lessons)
 }
 
 // Pomocnik: Lesson z n słówkami, video nil
 func lesson(words n: Int) -> Lesson {
     let words = (0..<n).map { Word(id: "w\($0)", englishTerm: "e", transcription: "t", translation: "p", imageName: "i", audioName: "a") }
-    return Lesson(id: "l", title: "L", level: "A1", durationMinutes: 5, words: words, video: nil)
+    return Lesson(id: "l", title: "L", level: "A1", durationMinutes: 5, words: words, video: nil, type: .flashcards, imageName: "lesson-breakfast")
 }
 
 check(category(lessons: 0).lessonCountText == "0 lekcji")
@@ -40,7 +40,7 @@ guard CommandLine.arguments.count > 1 else {
 let jsonURL = URL(fileURLWithPath: CommandLine.arguments[1])
 let cats = try JSONDecoder().decode([Category].self, from: Data(contentsOf: jsonURL))
 check(cats.map(\.title) == ["Jedzenie", "Podróże"], "tytuły")
-check(cats.map(\.lessonCountText) == ["2 lekcje", "0 lekcji"], "liczba lekcji")
+check(cats.map(\.lessonCountText) == ["6 lekcji", "0 lekcji"], "liczba lekcji")
 check(Set(cats).count == 2)          // Hashable
 check(cats[0] != cats[1])
 
@@ -75,6 +75,19 @@ check(cafe.video?.title == "W kawiarni – zamawiamy kawę")
 check(cafe.video?.subtitles.count == 3)
 check(cafe.video?.subtitle(at: 8.0, language: .polish) == "Nie, dziękuję. Ile płacę?")
 check(cats[0].lessons[0].video == nil)
+
+// lekcja quizu z data.json
+let quizLesson = cats[0].lessons[5]
+check(quizLesson.id == "les_6" && quizLesson.type == .quiz && quizLesson.title == "Quiz: Jedzenie", "lekcja quizu")
+check(quizLesson.level == "A1" && quizLesson.durationMinutes == 3 && quizLesson.imageName == "quiz-cheese")
+check(quizLesson.words.isEmpty, "quiz nie dolicza słówek")
+check(quizLesson.quiz?.words.map(\.word) == ["bread", "cheese", "banana", "tomato"], "pula słów")
+check(quizLesson.quiz?.words[1].translation == "ser" && quizLesson.quiz?.words[1].imageName == "quiz-cheese")
+for lesson in cats.flatMap(\.lessons) {
+    let pool = lesson.quiz?.words ?? []
+    check(Set(pool.map(\.id)).count == pool.count, "\(lesson.id): unikalne id słów quizu")
+}
+check(cats[0].lessons[0].quiz == nil, "zwykła lekcja bez quizu")
 
 if failed { exit(1) }
 print("ALL PASSED")
