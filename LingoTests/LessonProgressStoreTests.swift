@@ -11,11 +11,62 @@ private func freshDefaults() -> UserDefaults {
     return defaults
 }
 
-private func lesson(_ id: String) -> Lesson {
+private func lesson(_ id: String, wordCount: Int = 0) -> Lesson {
     Lesson(
         id: id, title: id, level: "A1", durationMinutes: 5,
-        words: [], video: nil, type: .matching, imageName: "lesson-market"
+        words: (0..<wordCount).map {
+            Word(id: "\(id)_w\($0)", englishTerm: "w\($0)", transcription: "", translation: "s\($0)",
+                 imageName: "word-apple", audioName: "w\($0)")
+        },
+        video: nil, type: .matching, imageName: "lesson-market"
     )
+}
+
+// MARK: - Podpięcie licznika celu dnia (ProgressManager) przez reportCompletions
+
+@Test func reportCompletionsPassesWordCount() {
+    let store = LessonProgressStore(defaults: freshDefaults())
+    var reported: [Int] = []
+    store.reportCompletions { reported.append($0) }
+
+    store.markCompleted(lesson("les_1", wordCount: 3))
+
+    #expect(reported == [3])
+}
+
+@Test func repeatCompletionReportsAgain() {
+    let store = LessonProgressStore(defaults: freshDefaults())
+    var reported: [Int] = []
+    store.reportCompletions { reported.append($0) }
+
+    store.markCompleted(lesson("les_1", wordCount: 3))
+    store.markCompleted(lesson("les_1", wordCount: 3))
+
+    #expect(reported == [3, 3])
+    #expect(store.completedIDs == ["les_1"])
+}
+
+@Test func lessonWithoutWordsReportsZero() {
+    let store = LessonProgressStore(defaults: freshDefaults())
+    var reported: [Int] = []
+    store.reportCompletions { reported.append($0) }
+
+    store.markCompleted(lesson("les_video"))
+
+    #expect(reported == [0])
+}
+
+@Test func reconnectReplacesPreviousReceiver() {
+    let store = LessonProgressStore(defaults: freshDefaults())
+    var first: [Int] = []
+    var second: [Int] = []
+    store.reportCompletions { first.append($0) }
+    store.reportCompletions { second.append($0) }
+
+    store.markCompleted(lesson("les_1", wordCount: 3))
+
+    #expect(first.isEmpty)
+    #expect(second == [3])
 }
 
 @Test func startsEmpty() {

@@ -4,11 +4,13 @@ import AVFoundation
 
 /// Ekran 05 – Lekcja wideo z napisami EN / PL.
 struct VideoLessonView: View {
-    @EnvironmentObject var progressManager: ProgressManager
     @Environment(\.dismiss) private var dismiss
-    @State private var isCompleted = false
-    
+    /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
+    @State private var hasReportedCompletion = false
+
     let lesson: Lesson
+    /// Wywoływany przy ukończeniu lekcji; zapis postępu podpina `ContentView`.
+    let onComplete: (() -> Void)?
 
     /// Adres filmu w paczce aplikacji; nil, gdy lekcja nie ma filmu albo pliku brak.
     private let videoURL: URL?
@@ -21,8 +23,9 @@ struct VideoLessonView: View {
     /// Czy odtwarzacz jest w pełnym ekranie (ustawia delegat odtwarzacza).
     @State private var fullScreen = PlayerFullScreenState()
 
-    init(lesson: Lesson) {
+    init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
         self.lesson = lesson
+        self.onComplete = onComplete
         if let video = lesson.video {
             videoURL = Bundle.main.url(forResource: video.fileName, withExtension: "mp4")
         } else {
@@ -42,11 +45,11 @@ struct VideoLessonView: View {
                     messageFrame("Ta lekcja nie ma jeszcze wideo.")
                 }
 
-                // Zalicza lekcję w ProgressManagerze i wraca do listy lekcji (później można tu podpiąć przejście do quizu).
+                // Zgłasza ukończenie i wraca do listy lekcji (później można tu podpiąć przejście do quizu).
                 Button("Zakończ lekcję") {
-                    if !isCompleted {
-                        isCompleted = true
-                        progressManager.completeLesson(wordsCount: lesson.words.count)
+                    if !hasReportedCompletion {
+                        hasReportedCompletion = true
+                        onComplete?()
                     }
                     dismiss()
                 }
@@ -398,7 +401,6 @@ private extension SubtitleLanguage {
             .flatMap(\.lessons)
             .first(where: { $0.id == "les_2" }) {
             VideoLessonView(lesson: lesson)
-                .environmentObject(ProgressManager())
         }
     }
 }

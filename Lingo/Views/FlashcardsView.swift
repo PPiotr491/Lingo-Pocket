@@ -2,15 +2,17 @@ import SwiftUI
 import AVFoundation
 
 struct FlashcardsView: View {
-    @EnvironmentObject var progressManager: ProgressManager
     @Environment(\.dismiss) private var dismiss
-    @State private var isCompleted = false
-    
+    /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
+    @State private var hasReportedCompletion = false
+
     @State private var isFlipped = false
     @State private var audioPlayer: AVAudioPlayer?
-    
+
     let currentWord: Word
-    
+    /// Wywoływany przy ukończeniu lekcji; zapis postępu podpina `ContentView`.
+    var onComplete: (() -> Void)? = nil
+
     var body: some View {
         VStack(spacing: 30) {
             
@@ -94,9 +96,9 @@ struct FlashcardsView: View {
                         .cornerRadius(12)
                 }
                 
-                Button(action: { if !isCompleted {
-                                    isCompleted = true
-                                    progressManager.completeLesson(wordsCount: 1)
+                Button(action: { if !hasReportedCompletion {
+                                    hasReportedCompletion = true
+                                    onComplete?()
                                     }
                                     dismiss()
                                }) {
@@ -130,5 +132,4 @@ struct FlashcardsView: View {
 
 #Preview {
     FlashcardsView(currentWord: Word(id: "test_1", englishTerm: "apple", transcription: "/ˈæp.əl/", translation: "jabłko", imageName: "word-apple", audioName: "apple"))
-        .environmentObject(ProgressManager())
 }

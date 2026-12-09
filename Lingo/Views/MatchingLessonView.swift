@@ -8,6 +8,8 @@ struct MatchingLessonView: View {
     var onComplete: ((Int) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
+    @State private var hasReportedCompletion = false
 
     // Podział słówek na rundy po maks. 5 par, aby kafelki zawsze mieściły się na jednym ekranie
     private var rounds: [[Word]] {
@@ -185,7 +187,10 @@ struct MatchingLessonView: View {
             Spacer()
 
             Button("Zakończ lekcję") {
-                onComplete?(totalWordsCount)
+                if !hasReportedCompletion {
+                    hasReportedCompletion = true
+                    onComplete?(totalWordsCount)
+                }
                 dismiss()
             }
             .buttonStyle(PrimaryButtonStyle())
