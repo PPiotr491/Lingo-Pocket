@@ -9,6 +9,7 @@ Osiągnięcia
 Polączenia wszystkich przycisków
 Więcej assetów
 QuizView do DataModel i JSON
+*Notatka:* quiz nie ma jeszcze lekcji, więc na razie wywołuje `ProgressManager.completeLesson` bezpośrednio. Po tym punkcie ma przejść na `onComplete` → `LessonProgressStore.markCompleted(lesson)`, tak jak pozostałe ekrany lekcji.
 Dopracowanie quizów (10 pytań w jednym quizie i dodane przejścia)
 Pliki audio do flashcardów
 Animacje
