@@ -6,6 +6,7 @@ Profil
 Wieciej danych JSON do lekcji
 Daily streak
 Osiągnięcia
+*Notatka:* przy dodawaniu osiągnięć trzeba zaktualizować Profil – sekcja „Odznaki” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
 Polączenia wszystkich przycisków
 Więcej assetów
 QuizView do DataModel i JSON
@@ -16,6 +17,7 @@ Animacje
 Fiszki z całymi zdaniami (fiszki bez obrazów)
 Ekran ustawień
 Zbieranie statystyk
+*Notatka:* przy dodawaniu statystyk trzeba zaktualizować Profil – wykres „Ostatnie 7 dni” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
 Pozbyć się hardcodowanych danych
 ***w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'***
 Wybieranie 'celu na dziś' na starcie aplikacji i w ustawieniach (streak zwiększa się po zrobieniu celu)
