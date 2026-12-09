@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var path: [Route] = []
     @State private var viewModel = ContentViewModel()
     @State private var progressStore = LessonProgressStore()
+    @EnvironmentObject private var progressManager: ProgressManager
 
     typealias Route = AppRoute
 
@@ -28,7 +29,9 @@ struct ContentView: View {
                 case .flashcards(let lesson):
                     // Tymczasowo pierwsze słówko; talia całej lekcji to osobny krok.
                     if let word = lesson.words.first {
-                        FlashcardsView(currentWord: word)
+                        FlashcardsView(currentWord: word) {
+                            progressStore.markCompleted(lesson)
+                        }
                     } else {
                         Text("Ta lekcja nie ma jeszcze słówek")
                             .font(.system(size: 17))
@@ -37,7 +40,9 @@ struct ContentView: View {
                             .background(Color.lingoBackground.ignoresSafeArea())
                     }
                 case .video(let lesson):
-                    VideoLessonView(lesson: lesson)
+                    VideoLessonView(lesson: lesson) {
+                        progressStore.markCompleted(lesson)
+                    }
                 case .matching(let lesson):
                     MatchingLessonView(lesson: lesson) { _ in
                         progressStore.markCompleted(lesson)
@@ -46,6 +51,10 @@ struct ContentView: View {
             }
         }
         .environment(progressStore)
+        .onAppear {
+            // Jedno miejsce łączenia: każde ukończenie lekcji (także powtórka) liczy się do celu dnia i serii.
+            progressStore.reportCompletions { progressManager.completeLesson(wordsCount: $0) }
+        }
     }
 }
 
