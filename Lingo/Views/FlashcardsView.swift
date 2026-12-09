@@ -128,7 +128,7 @@ struct FlashcardsView: View {
             Image(systemName: "play.circle.fill")
                 .resizable()
                 .frame(width: 50, height: 50)
-                .foregroundColor(.blue)
+                .foregroundStyle(Color.lingoAccent)
         }
     }
 
