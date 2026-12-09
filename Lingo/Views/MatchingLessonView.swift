@@ -61,7 +61,20 @@ struct MatchingLessonView: View {
             if rounds.isEmpty {
                 emptyStateView
             } else if isLessonFinished {
-                summaryView
+                LessonSummaryView(
+                    lessonTitle: lesson.title,
+                    stats: [
+                        LessonStat(title: "Słówka", value: "\(totalWordsCount)"),
+                        LessonStat(title: "Skuteczność", value: "\(accuracyPercent)%"),
+                        LessonStat(title: "Pomyłki", value: "\(mistakesCount)"),
+                    ]
+                ) {
+                    if !hasReportedCompletion {
+                        hasReportedCompletion = true
+                        onComplete?(totalWordsCount)
+                    }
+                    dismiss()
+                }
             } else {
                 progressHeader
 
@@ -150,68 +163,6 @@ struct MatchingLessonView: View {
                 .tint(Color.lingoAccent)
         }
         .padding(.horizontal, 16)
-    }
-
-    private var summaryView: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            VStack(spacing: 16) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(successColor)
-
-                Text("Świetna robota!")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(Color.lingoTextPrimary)
-
-                Text("Ukończyłeś lekcję „\(lesson.title)”")
-                    .font(.system(size: 16))
-                    .foregroundStyle(Color.lingoTextSecondary)
-                    .multilineTextAlignment(.center)
-
-                HStack(spacing: 16) {
-                    statBox(title: "Słówka", value: "\(totalWordsCount)")
-                    statBox(title: "Skuteczność", value: "\(accuracyPercent)%")
-                    statBox(title: "Pomyłki", value: "\(mistakesCount)")
-                }
-                .padding(.top, 8)
-            }
-            .padding(24)
-            .frame(maxWidth: .infinity)
-            .background(Color.lingoSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .lingoCardShadow()
-            .padding(.horizontal, 16)
-
-            Spacer()
-
-            Button("Zakończ lekcję") {
-                if !hasReportedCompletion {
-                    hasReportedCompletion = true
-                    onComplete?(totalWordsCount)
-                }
-                dismiss()
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
-        }
-    }
-
-    private func statBox(title: String, value: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Color.lingoAccent)
-            Text(title)
-                .font(.system(size: 13))
-                .foregroundStyle(Color.lingoTextSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color.lingoAccentSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var emptyStateView: some View {
