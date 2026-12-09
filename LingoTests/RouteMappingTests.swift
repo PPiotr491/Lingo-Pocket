@@ -25,6 +25,11 @@ private func lesson(_ type: LessonType) -> Lesson {
     #expect(AppRoute.route(for: l) == .matching(l))
 }
 
+@Test func profileRouteCarriesUsername() {
+    #expect(AppRoute.profile(username: "Ola") == .profile(username: "Ola"))
+    #expect(AppRoute.profile(username: "Ola") != .profile(username: "Ala"))
+}
+
 @Test func quizLessonHasNoRoute() {
     #expect(AppRoute.route(for: lesson(.quiz)) == nil)
 }

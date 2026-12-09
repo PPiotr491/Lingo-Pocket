@@ -2,7 +2,7 @@ TODO:
 ***Lekcja z dopasowaniem znaczeń***
 ***Ekran z listą lekcji (Kaźdy typ lekcji osobno)***
 Statystyki na koniec lekcji
-Profil
+**Profil**
 Wieciej danych JSON do lekcji
 Daily streak
 Osiągnięcia
