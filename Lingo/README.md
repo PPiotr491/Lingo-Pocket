@@ -15,7 +15,7 @@ Dopracowanie quizów (10 pytań w jednym quizie i dodane przejścia)
 Pliki audio do flashcardów
 Animacje
 Fiszki z całymi zdaniami (fiszki bez obrazów)
-Ekran ustawień
+**Ekran ustawień**
 Zbieranie statystyk
 *Notatka:* przy dodawaniu statystyk trzeba zaktualizować Profil – wykres „Ostatnie 7 dni” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
 Pozbyć się hardcodowanych danych
