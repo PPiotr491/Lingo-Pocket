@@ -2,11 +2,19 @@ import SwiftUI
 
 /// Ekran ustawień aplikacji (cel dzienny, preferencje nauki, reset postępu).
 struct SettingsView: View {
-    /// Opcjonalne callbacki do podpięcia metod z `ProgressManager` / `LessonProgressStore` po mergu.
-    var onDailyGoalChanged: ((Int) -> Void)? = nil
+    /// Opcjonalny callback do wyczyszczenia dodatkowych magazynów (np. `LessonProgressStore`) po mergu.
     var onResetProgress: (() -> Void)? = nil
 
-    @AppStorage("dailyGoalLessons") private var dailyGoalLessons: Int = 3
+    // Klucze zgodne 1:1 z `ProgressManager`
+    @AppStorage("dailyGoal") private var dailyGoal: Int = 5
+    @AppStorage("lessonsCompletedToday") private var lessonsCompletedToday: Int = 0
+    @AppStorage("totalLessonsCompleted") private var totalLessonsCompleted: Int = 0
+    @AppStorage("totalWordsLearned") private var totalWordsLearned: Int = 0
+    @AppStorage("currentStreak") private var currentStreak: Int = 0
+    @AppStorage("lastActivityDate") private var lastActivityDate: String = ""
+    @AppStorage("lastStreakIncrementDate") private var lastStreakIncrementDate: String = ""
+
+    // Preferencje lokalne aplikacji
     @AppStorage("soundEffectsEnabled") private var soundEffectsEnabled: Bool = true
     @AppStorage("autoPlayFlashcardAudio") private var autoPlayFlashcardAudio: Bool = false
     @AppStorage("showTranscription") private var showTranscription: Bool = true
@@ -59,13 +67,10 @@ struct SettingsView: View {
 
             VStack(spacing: 10) {
                 ForEach(goalOptions, id: \.count) { option in
-                    let isSelected = dailyGoalLessons == option.count
+                    let isSelected = dailyGoal == option.count
 
                     Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            dailyGoalLessons = option.count
-                        }
-                        onDailyGoalChanged?(option.count)
+                        selectDailyGoal(option.count)
                     } label: {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -205,6 +210,42 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Akcje
+
+    private func selectDailyGoal(_ newGoal: Int) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            dailyGoal = max(1, newGoal)
+        }
+        // Lustrzana logika względem `ProgressManager.updateDailyGoal`:
+        // jeśli po obniżeniu celu dzisiejsze lekcje już go spełniają, od razu zaliczamy streak
+        let today = todayString()
+        if lessonsCompletedToday >= dailyGoal && lastStreakIncrementDate != today {
+            currentStreak += 1
+            lastStreakIncrementDate = today
+        }
+    }
+
+    private func performReset() {
+        lessonsCompletedToday = 0
+        totalLessonsCompleted = 0
+        totalWordsLearned = 0
+        currentStreak = 0
+        lastActivityDate = ""
+        lastStreakIncrementDate = ""
+        onResetProgress?()
+
+        withAnimation {
+            didResetProgress = true
+        }
+    }
+
+    private func todayString() -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar.current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+
     // MARK: - Elementy pomocnicze
 
     private func sectionHeader(title: String, subtitle: String? = nil) -> some View {
@@ -254,13 +295,6 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-    }
-
-    private func performReset() {
-        onResetProgress?()
-        withAnimation {
-            didResetProgress = true
-        }
     }
 }
 
