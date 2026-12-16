@@ -17,7 +17,7 @@ struct ShakeEffect: GeometryEffect {
 /// Ekran 06 – Quiz: pytania losowane z puli słów lekcji (`lesson.quiz`).
 struct QuizView: View {
     let lesson: Lesson
-    /// Wywoływany po „Zakończ quiz” na ostatnim pytaniu.
+    /// Wywoływany po „Zakończ lekcję” na podsumowaniu quizu.
     var onComplete: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
@@ -27,6 +27,7 @@ struct QuizView: View {
     @State private var session: QuizSession
     @State private var shakeTrigger: CGFloat = 0
     @State private var audioPlayer: AVAudioPlayer?
+    @State private var isQuizFinished = false
 
     init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
         self.lesson = lesson
@@ -41,7 +42,9 @@ struct QuizView: View {
 
     var body: some View {
         Group {
-            if let question = session.currentQuestion {
+            if isQuizFinished {
+                summaryView
+            } else if let question = session.currentQuestion {
                 questionView(question)
             } else {
                 emptyStateView
@@ -50,6 +53,8 @@ struct QuizView: View {
         .background(Color(hex: "F5F7FC").ignoresSafeArea())
         .navigationTitle(lesson.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Na podsumowaniu wyjście tylko przez „Zakończ lekcję”, żeby ukończenie zawsze trafiło do onComplete.
+        .navigationBarBackButtonHidden(isQuizFinished)
         .toolbar(.hidden, for: .tabBar)
     }
 
@@ -139,7 +144,9 @@ struct QuizView: View {
             // 5. „Dalej” albo, po ostatnim pytaniu, „Zakończ quiz”
             Button(session.isLastQuestion ? "Zakończ quiz" : "Dalej") {
                 if session.isLastQuestion {
-                    finishQuiz()
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        isQuizFinished = true
+                    }
                 } else {
                     // Zerowanie bez animacji: każde pytanie trzęsie się tak samo (0 → 1), a nie coraz szybciej.
                     shakeTrigger = 0
@@ -191,6 +198,64 @@ struct QuizView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Podsumowanie
+
+    private var summaryView: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            VStack(spacing: 16) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(Color.lingoSuccess)
+
+                Text("Świetna robota!")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(Color.lingoTextPrimary)
+
+                Text("Ukończyłeś lekcję „\(lesson.title)”")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color.lingoTextSecondary)
+                    .multilineTextAlignment(.center)
+
+                HStack(spacing: 16) {
+                    statBox(title: "Pytania", value: "\(session.questions.count)")
+                    statBox(title: "Skuteczność", value: "\(session.accuracyPercent)%")
+                    statBox(title: "Pomyłki", value: "\(session.mistakesCount)")
+                }
+                .padding(.top, 8)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            .background(Color.lingoSurface)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .lingoCardShadow()
+            .padding(.horizontal, 16)
+
+            Spacer()
+
+            Button("Zakończ lekcję", action: finishQuiz)
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+        }
+    }
+
+    private func statBox(title: String, value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Color.lingoAccent)
+            Text(title)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.lingoTextSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Color.lingoAccentSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func borderColor(isCorrect: Bool, isSelected: Bool) -> Color {
