@@ -124,7 +124,7 @@ private func category(_ lessons: [Lesson]) -> Lingo.Category {
     let categories = try JSONDecoder().decode([Lingo.Category].self, from: Data(contentsOf: url))
 
     let food = try #require(categories.first { $0.id == "cat_1" })
-    #expect(food.lessons.count == 5)
+    #expect(food.lessons.count == 6)
     #expect(food.lessons.contains { $0.level == "A2" })
     #expect(food.lessons.first { $0.id == "les_2" }?.type == .video)
 }
