@@ -56,14 +56,18 @@ struct ProfileView: View {
 
             Spacer(minLength: 8)
 
-            // Ustawienia poza zakresem (brak ekranu) – ikona tylko z makiety.
-            Image(systemName: "gearshape")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Color.lingoTextPrimary)
-                .frame(width: 44, height: 44)
-                .background(Color.lingoSurface, in: Circle())
-                .lingoCardShadow()
-                .accessibilityHidden(true)
+            NavigationLink {
+                SettingsView()
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Color.lingoTextPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(Color.lingoSurface, in: Circle())
+                    .lingoCardShadow()
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ustawienia")
         }
     }
 }
