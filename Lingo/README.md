@@ -7,7 +7,7 @@ Wieciej danych JSON do lekcji
 Daily streak
 Osiągnięcia
 *Notatka:* przy dodawaniu osiągnięć trzeba zaktualizować Profil – sekcja „Odznaki” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
-Polączenia wszystkich przycisków
+Polączenia wszystkich przycisków (chyba częsciowo zrobione)
 Więcej assetów
 **QuizView do DataModel i JSON**
 *Notatka:* quiz nie dodaje nauczonych słów – pula słów jest w sekcji `quiz`, a `words` lekcji quizu zostaje puste, więc ukończenie dolicza 0 do „nauczonych słówek” (liczy się tylko do celu dnia).
