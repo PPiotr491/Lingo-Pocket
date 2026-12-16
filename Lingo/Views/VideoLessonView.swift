@@ -12,6 +12,8 @@ struct VideoLessonView: View {
     let lesson: Lesson
     /// Wywoływany przy ukończeniu lekcji; zapis postępu podpina `ContentView`.
     let onComplete: (() -> Void)?
+    /// „Przejdź do lekcji” po filmie ze słówkami; podmianę ekranu na dopasowanie robi `ContentView`.
+    let onContinue: (() -> Void)?
 
     /// Adres filmu w paczce aplikacji; nil, gdy lekcja nie ma filmu albo pliku brak.
     private let videoURL: URL?
@@ -26,9 +28,10 @@ struct VideoLessonView: View {
 
     private let successColor = Color(red: 23 / 255, green: 121 / 255, blue: 74 / 255)
 
-    init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
+    init(lesson: Lesson, onComplete: (() -> Void)? = nil, onContinue: (() -> Void)? = nil) {
         self.lesson = lesson
         self.onComplete = onComplete
+        self.onContinue = onContinue
         if let video = lesson.video {
             videoURL = Bundle.main.url(forResource: video.fileName, withExtension: "mp4")
         } else {
@@ -52,13 +55,23 @@ struct VideoLessonView: View {
                             messageFrame("Ta lekcja nie ma jeszcze wideo.")
                         }
 
-                        Button("Zakończ oglądanie") {
-                            player?.pause()
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                isLessonFinished = true
+                        if !lesson.words.isEmpty, let onContinue {
+                            // Film ze słówkami prowadzi do dopasowania; ukończenie zgłasza dopiero dopasowanie.
+                            Button("Przejdź do lekcji") {
+                                player?.pause()
+                                onContinue()
                             }
+                            .buttonStyle(PrimaryButtonStyle())
+                        } else {
+                            // Film bez słówek: podsumowanie wideo, ukończenie zgłasza „Zakończ lekcję”.
+                            Button("Zakończ oglądanie") {
+                                player?.pause()
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                    isLessonFinished = true
+                                }
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
                         }
-                        .buttonStyle(PrimaryButtonStyle())
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
