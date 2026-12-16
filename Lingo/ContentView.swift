@@ -27,9 +27,8 @@ struct ContentView: View {
                 case .lessons(let category):
                     LessonListView(category: category)
                 case .flashcards(let lesson):
-                    // Tymczasowo pierwsze słówko; talia całej lekcji to osobny krok.
-                    if let word = lesson.words.first {
-                        FlashcardsView(currentWord: word) {
+                    if !lesson.words.isEmpty {
+                        FlashcardsView(lesson: lesson) {
                             progressStore.markCompleted(lesson)
                         }
                     } else {
