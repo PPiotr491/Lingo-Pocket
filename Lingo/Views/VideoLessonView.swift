@@ -7,6 +7,7 @@ struct VideoLessonView: View {
     @Environment(\.dismiss) private var dismiss
     /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
     @State private var hasReportedCompletion = false
+    @State private var isLessonFinished = false
 
     let lesson: Lesson
     /// Wywoływany przy ukończeniu lekcji; zapis postępu podpina `ContentView`.
@@ -23,6 +24,8 @@ struct VideoLessonView: View {
     /// Czy odtwarzacz jest w pełnym ekranie (ustawia delegat odtwarzacza).
     @State private var fullScreen = PlayerFullScreenState()
 
+    private let successColor = Color(red: 23 / 255, green: 121 / 255, blue: 74 / 255)
+
     init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
         self.lesson = lesson
         self.onComplete = onComplete
@@ -34,30 +37,34 @@ struct VideoLessonView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                if let video = lesson.video {
-                    videoFrame(for: video)
-                    lessonHeader(for: video)
-                    SubtitlePicker(selection: $subtitleLanguage)
-                    descriptionCard(for: video)
-                } else {
-                    messageFrame("Ta lekcja nie ma jeszcze wideo.")
-                }
+        Group {
+            if isLessonFinished {
+                summaryView
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        if let video = lesson.video {
+                            videoFrame(for: video)
+                            lessonHeader(for: video)
+                            SubtitlePicker(selection: $subtitleLanguage)
+                            descriptionCard(for: video)
+                        } else {
+                            messageFrame("Ta lekcja nie ma jeszcze wideo.")
+                        }
 
-                // Zgłasza ukończenie i wraca do listy lekcji (później można tu podpiąć przejście do quizu).
-                Button("Zakończ lekcję") {
-                    if !hasReportedCompletion {
-                        hasReportedCompletion = true
-                        onComplete?()
+                        Button("Zakończ oglądanie") {
+                            player?.pause()
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                isLessonFinished = true
+                            }
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
                     }
-                    dismiss()
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
                 }
-                .buttonStyle(PrimaryButtonStyle())
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.lingoBackground.ignoresSafeArea())
@@ -66,6 +73,107 @@ struct VideoLessonView: View {
         .onAppear(perform: preparePlayer)
         .onDisappear(perform: pausePlayback)
         .task { await loadVideoDuration() }
+    }
+
+    // MARK: - Podsumowanie lekcji
+
+    private var summaryView: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 16) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 56))
+                        .foregroundStyle(successColor)
+
+                    Text("Lekcja ukończona!")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(Color.lingoTextPrimary)
+
+                    Text("Ukończyłeś lekcję wideo „\(lesson.title)”")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Color.lingoTextSecondary)
+                        .multilineTextAlignment(.center)
+
+                    HStack(spacing: 12) {
+                        statBox(title: "Poziom", value: lesson.level)
+                        statBox(
+                            title: "Czas",
+                            value: videoDuration.map { formattedVideoDuration($0) } ?? "—"
+                        )
+                        statBox(title: "Słówka", value: "\(lesson.words.count)")
+                    }
+                    .padding(.top, 4)
+
+                    if !lesson.words.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Słówka z tej lekcji")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Color.lingoTextPrimary)
+
+                            ForEach(lesson.words) { word in
+                                HStack {
+                                    Text(word.englishTerm)
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color.lingoTextPrimary)
+                                    Spacer()
+                                    Text(word.translation)
+                                        .font(.system(size: 15))
+                                        .foregroundStyle(Color.lingoTextSecondary)
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.lingoBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity)
+                .background(Color.lingoSurface)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .lingoCardShadow()
+
+                VStack(spacing: 12) {
+                    Button("Zakończ lekcję") {
+                        if !hasReportedCompletion {
+                            hasReportedCompletion = true
+                            onComplete?()
+                        }
+                        dismiss()
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+
+                    Button("Obejrzyj ponownie") {
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            isLessonFinished = false
+                        }
+                    }
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.lingoAccent)
+                    .padding(.vertical, 8)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
+        }
+    }
+
+    private func statBox(title: String, value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Color.lingoAccent)
+            Text(title)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.lingoTextSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Color.lingoAccentSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     /// Ramka 16:9: odtwarzacz z napisem albo komunikat o braku pliku.
