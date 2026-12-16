@@ -111,3 +111,40 @@ private func wrongOption(in session: QuizSession) -> QuizWord {
     }
     #expect(s.correctText == "5 poprawnych")
 }
+
+// MARK: - Wynik
+
+@Test func wrongAnswerCountsAsMistake() {
+    var s = QuizSession(words: pool(2))
+    s.select(wrongOption(in: s))
+    #expect(s.mistakesCount == 1 && s.correctCount == 0)
+}
+
+@Test func selectingAgainDoesNotAddMistake() {
+    var s = QuizSession(words: pool(2))
+    s.select(wrongOption(in: s))
+    s.select(wrongOption(in: s))
+    s.select(s.currentQuestion!.answer)
+    #expect(s.mistakesCount == 1 && s.correctCount == 0)
+}
+
+@Test func accuracyIsRounded() {
+    // 2 poprawne z 3 → 66,67% → 67
+    var s = QuizSession(words: pool(3))
+    s.select(s.currentQuestion!.answer); s.advance()
+    s.select(s.currentQuestion!.answer); s.advance()
+    s.select(wrongOption(in: s))
+    #expect(s.accuracyPercent == 67 && s.mistakesCount == 1)
+}
+
+@Test func allWrongGivesZeroAccuracy() {
+    var s = QuizSession(words: pool(2))
+    s.select(wrongOption(in: s)); s.advance()
+    s.select(wrongOption(in: s))
+    #expect(s.accuracyPercent == 0 && s.mistakesCount == 2)
+}
+
+@Test func emptyQuizHasZeroAccuracy() {
+    let s = QuizSession(words: [])
+    #expect(s.accuracyPercent == 0 && s.mistakesCount == 0)
+}

@@ -16,6 +16,8 @@ struct QuizSession: Equatable {
     let questions: [QuizQuestion]
     private(set) var currentIndex = 0
     private(set) var correctCount = 0
+    /// Liczba błędnych odpowiedzi; po ostatnim pytaniu `correctCount + mistakesCount == questions.count`.
+    private(set) var mistakesCount = 0
     /// Id wybranej opcji; nil, dopóki bieżące pytanie nie ma odpowiedzi.
     private(set) var selectedOptionID: String?
 
@@ -60,12 +62,20 @@ struct QuizSession: Equatable {
         return Double(currentIndex + 1) / Double(questions.count)
     }
 
+    /// Procent poprawnych odpowiedzi względem wszystkich pytań, zaokrąglony; 0 przy pustym quizie.
+    var accuracyPercent: Int {
+        guard !questions.isEmpty else { return 0 }
+        return Int((Double(correctCount) / Double(questions.count) * 100).rounded())
+    }
+
     /// Zapisuje odpowiedź na bieżące pytanie; kolejne wybory w tym pytaniu są ignorowane.
     mutating func select(_ option: QuizWord) {
         guard !isAnswered, let question = currentQuestion else { return }
         selectedOptionID = option.id
         if option.id == question.answer.id {
             correctCount += 1
+        } else {
+            mistakesCount += 1
         }
     }
 
