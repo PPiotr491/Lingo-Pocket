@@ -78,6 +78,23 @@
         ],
         "type": "matching",
         "imageName": "lesson-groceries"
+      },
+      {
+        "id": "les_6",
+        "title": "Quiz: Jedzenie",
+        "level": "A1",
+        "durationMinutes": 3,
+        "words": [],
+        "quiz": {
+          "words": [
+            { "id": "qw_1", "word": "bread", "translation": "chleb", "imageName": "quiz-bread" },
+            { "id": "qw_2", "word": "cheese", "translation": "ser", "imageName": "quiz-cheese" },
+            { "id": "qw_3", "word": "banana", "translation": "banan", "imageName": "quiz-banana" },
+            { "id": "qw_4", "word": "tomato", "translation": "pomidor", "imageName": "quiz-tomato" }
+          ]
+        },
+        "type": "quiz",
+        "imageName": "quiz-cheese"
       }
     ]
   },

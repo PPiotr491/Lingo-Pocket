@@ -20,6 +20,22 @@ struct Lesson: Codable, Identifiable, Hashable {
     let type: LessonType
     /// Miniatura lekcji na liście (assety `lesson-*`).
     let imageName: String
+    /// Pula słów quizu (tylko lekcje typu `quiz`); brak klucza w JSON-ie → nil.
+    /// Ostatnia z domyślnym nil, żeby istniejące wywołania `Lesson(...)` się nie zmieniały.
+    var quiz: QuizContent? = nil
+}
+
+/// Sekcja `quiz` lekcji: pula słów, z której aplikacja losuje pytania.
+struct QuizContent: Codable, Hashable {
+    let words: [QuizWord]
+}
+
+/// Słowo z puli quizu – jeden obrazek do wyboru.
+struct QuizWord: Codable, Identifiable, Hashable {
+    let id: String
+    let word: String
+    let translation: String
+    let imageName: String
 }
 
 enum LessonType: String, Codable, Hashable {
