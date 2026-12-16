@@ -20,6 +20,8 @@ Pozbyć się hardcodowanych danych
 ***w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'***
 Wybieranie 'celu na dziś' na starcie aplikacji i w ustawieniach (streak zwiększa się po zrobieniu celu)
 *Notatka:* ukończenie lekcji z listy idzie przez `onComplete` → `LessonProgressStore.markCompleted` → `ProgressManager.completeLesson` (podpięte w `ContentView`); powtórka lekcji też liczy się do celu dnia.
+W podsumowaniu fiszek zrobić scrollbox na 'Słówka w tej lekcji'
+Usunąć wybór dziennego celu z menu głównego (zostawić tylko w ustawieniach)
 
 
 
