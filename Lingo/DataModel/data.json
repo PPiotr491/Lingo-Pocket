@@ -17,6 +17,46 @@
             "translation": "jabłko",
             "imageName": "word-apple",
             "audioName": "apple"
+          },
+          {
+            "id": "word_15",
+            "englishTerm": "egg",
+            "transcription": "/eɡ/",
+            "translation": "jajko",
+            "imageName": "word-apple",
+            "audioName": "egg"
+          },
+          {
+            "id": "word_16",
+            "englishTerm": "butter",
+            "transcription": "/ˈbʌt.ə/",
+            "translation": "masło",
+            "imageName": "word-apple",
+            "audioName": "butter"
+          },
+          {
+            "id": "word_17",
+            "englishTerm": "toast",
+            "transcription": "/təʊst/",
+            "translation": "tost",
+            "imageName": "word-apple",
+            "audioName": "toast"
+          },
+          {
+            "id": "word_18",
+            "englishTerm": "juice",
+            "transcription": "/dʒuːs/",
+            "translation": "sok",
+            "imageName": "word-apple",
+            "audioName": "juice"
+          },
+          {
+            "id": "word_19",
+            "englishTerm": "cereal",
+            "transcription": "/ˈsɪə.ri.əl/",
+            "translation": "płatki śniadaniowe",
+            "imageName": "word-apple",
+            "audioName": "cereal"
           }
         ],
         "type": "flashcards",
@@ -55,7 +95,10 @@
         "words": [
           { "id": "word_2", "englishTerm": "tomato", "transcription": "/təˈmɑː.təʊ/", "translation": "pomidor", "imageName": "word-apple", "audioName": "tomato" },
           { "id": "word_3", "englishTerm": "banana", "transcription": "/bəˈnɑː.nə/", "translation": "banan", "imageName": "word-apple", "audioName": "banana" },
-          { "id": "word_4", "englishTerm": "cheese", "transcription": "/tʃiːz/", "translation": "ser", "imageName": "word-apple", "audioName": "cheese" }
+          { "id": "word_4", "englishTerm": "cheese", "transcription": "/tʃiːz/", "translation": "ser", "imageName": "word-apple", "audioName": "cheese" },
+          { "id": "word_20", "englishTerm": "potato", "transcription": "/pəˈteɪ.təʊ/", "translation": "ziemniak", "imageName": "word-apple", "audioName": "potato" },
+          { "id": "word_21", "englishTerm": "onion", "transcription": "/ˈʌn.jən/", "translation": "cebula", "imageName": "word-apple", "audioName": "onion" },
+          { "id": "word_22", "englishTerm": "strawberry", "transcription": "/ˈstrɔː.bər.i/", "translation": "truskawka", "imageName": "word-apple", "audioName": "strawberry" }
         ],
         "type": "matching",
         "imageName": "lesson-market"
@@ -67,7 +110,11 @@
         "durationMinutes": 7,
         "words": [
           { "id": "word_5", "englishTerm": "menu", "transcription": "/ˈmen.juː/", "translation": "karta dań", "imageName": "word-apple", "audioName": "menu" },
-          { "id": "word_6", "englishTerm": "bill", "transcription": "/bɪl/", "translation": "rachunek", "imageName": "word-apple", "audioName": "bill" }
+          { "id": "word_6", "englishTerm": "bill", "transcription": "/bɪl/", "translation": "rachunek", "imageName": "word-apple", "audioName": "bill" },
+          { "id": "word_23", "englishTerm": "waiter", "transcription": "/ˈweɪ.tə/", "translation": "kelner", "imageName": "word-apple", "audioName": "waiter" },
+          { "id": "word_24", "englishTerm": "soup", "transcription": "/suːp/", "translation": "zupa", "imageName": "word-apple", "audioName": "soup" },
+          { "id": "word_25", "englishTerm": "dessert", "transcription": "/dɪˈzɜːt/", "translation": "deser", "imageName": "word-apple", "audioName": "dessert" },
+          { "id": "word_26", "englishTerm": "tip", "transcription": "/tɪp/", "translation": "napiwek", "imageName": "word-apple", "audioName": "tip" }
         ],
         "type": "flashcards",
         "imageName": "lesson-restaurant"
@@ -80,7 +127,10 @@
         "words": [
           { "id": "word_7", "englishTerm": "bread", "transcription": "/bred/", "translation": "chleb", "imageName": "word-apple", "audioName": "bread" },
           { "id": "word_8", "englishTerm": "milk", "transcription": "/mɪlk/", "translation": "mleko", "imageName": "word-apple", "audioName": "milk" },
-          { "id": "word_9", "englishTerm": "basket", "transcription": "/ˈbɑː.skɪt/", "translation": "koszyk", "imageName": "word-apple", "audioName": "basket" }
+          { "id": "word_9", "englishTerm": "basket", "transcription": "/ˈbɑː.skɪt/", "translation": "koszyk", "imageName": "word-apple", "audioName": "basket" },
+          { "id": "word_27", "englishTerm": "bag", "transcription": "/bæɡ/", "translation": "torba", "imageName": "word-apple", "audioName": "bag" },
+          { "id": "word_28", "englishTerm": "receipt", "transcription": "/rɪˈsiːt/", "translation": "paragon", "imageName": "word-apple", "audioName": "receipt" },
+          { "id": "word_29", "englishTerm": "price", "transcription": "/praɪs/", "translation": "cena", "imageName": "word-apple", "audioName": "price" }
         ],
         "type": "matching",
         "imageName": "lesson-groceries"
@@ -89,18 +139,47 @@
         "id": "les_6",
         "title": "Quiz: Jedzenie",
         "level": "A1",
-        "durationMinutes": 3,
+        "durationMinutes": 4,
         "words": [],
         "quiz": {
           "words": [
             { "id": "qw_1", "word": "bread", "translation": "chleb", "imageName": "quiz-bread" },
             { "id": "qw_2", "word": "cheese", "translation": "ser", "imageName": "quiz-cheese" },
             { "id": "qw_3", "word": "banana", "translation": "banan", "imageName": "quiz-banana" },
-            { "id": "qw_4", "word": "tomato", "translation": "pomidor", "imageName": "quiz-tomato" }
+            { "id": "qw_4", "word": "tomato", "translation": "pomidor", "imageName": "quiz-tomato" },
+            { "id": "qw_5", "word": "apple", "translation": "jabłko", "imageName": "word-apple" },
+            { "id": "qw_6", "word": "egg", "translation": "jajko", "imageName": "word-apple" },
+            { "id": "qw_7", "word": "butter", "translation": "masło", "imageName": "word-apple" },
+            { "id": "qw_8", "word": "milk", "translation": "mleko", "imageName": "word-apple" },
+            { "id": "qw_9", "word": "coffee", "translation": "kawa", "imageName": "word-apple" },
+            { "id": "qw_10", "word": "juice", "translation": "sok", "imageName": "word-apple" }
           ]
         },
         "type": "quiz",
         "imageName": "quiz-cheese"
+      },
+      {
+        "id": "les_7",
+        "title": "Quiz: Restauracja i zakupy",
+        "level": "A2",
+        "durationMinutes": 4,
+        "words": [],
+        "quiz": {
+          "words": [
+            { "id": "qw_11", "word": "menu", "translation": "karta dań", "imageName": "lesson-restaurant" },
+            { "id": "qw_12", "word": "bill", "translation": "rachunek", "imageName": "lesson-restaurant" },
+            { "id": "qw_13", "word": "waiter", "translation": "kelner", "imageName": "lesson-restaurant" },
+            { "id": "qw_14", "word": "soup", "translation": "zupa", "imageName": "lesson-restaurant" },
+            { "id": "qw_15", "word": "dessert", "translation": "deser", "imageName": "lesson-restaurant" },
+            { "id": "qw_16", "word": "tip", "translation": "napiwek", "imageName": "lesson-restaurant" },
+            { "id": "qw_17", "word": "basket", "translation": "koszyk", "imageName": "lesson-groceries" },
+            { "id": "qw_18", "word": "bag", "translation": "torba", "imageName": "lesson-groceries" },
+            { "id": "qw_19", "word": "receipt", "translation": "paragon", "imageName": "lesson-groceries" },
+            { "id": "qw_20", "word": "price", "translation": "cena", "imageName": "lesson-groceries" }
+          ]
+        },
+        "type": "quiz",
+        "imageName": "lesson-restaurant"
       }
     ]
   },
@@ -108,6 +187,117 @@
     "id": "cat_2",
     "title": "Podróże",
     "imageName": "category-travel",
-    "lessons": []
+    "lessons": [
+      {
+        "id": "les_8",
+        "title": "Na lotnisku",
+        "level": "A1",
+        "durationMinutes": 5,
+        "words": [
+          { "id": "word_30", "englishTerm": "ticket", "transcription": "/ˈtɪk.ɪt/", "translation": "bilet", "imageName": "word-apple", "audioName": "ticket" },
+          { "id": "word_31", "englishTerm": "passport", "transcription": "/ˈpɑːs.pɔːt/", "translation": "paszport", "imageName": "word-apple", "audioName": "passport" },
+          { "id": "word_32", "englishTerm": "luggage", "transcription": "/ˈlʌɡ.ɪdʒ/", "translation": "bagaż", "imageName": "word-apple", "audioName": "luggage" },
+          { "id": "word_33", "englishTerm": "flight", "transcription": "/flaɪt/", "translation": "lot", "imageName": "word-apple", "audioName": "flight" },
+          { "id": "word_34", "englishTerm": "gate", "transcription": "/ɡeɪt/", "translation": "bramka", "imageName": "word-apple", "audioName": "gate" },
+          { "id": "word_35", "englishTerm": "boarding pass", "transcription": "/ˈbɔː.dɪŋ pɑːs/", "translation": "karta pokładowa", "imageName": "word-apple", "audioName": "boarding_pass" }
+        ],
+        "type": "flashcards",
+        "imageName": "category-travel"
+      },
+      {
+        "id": "les_9",
+        "title": "W hotelu",
+        "level": "A1",
+        "durationMinutes": 5,
+        "words": [
+          { "id": "word_36", "englishTerm": "room", "transcription": "/ruːm/", "translation": "pokój", "imageName": "word-apple", "audioName": "room" },
+          { "id": "word_37", "englishTerm": "key", "transcription": "/kiː/", "translation": "klucz", "imageName": "word-apple", "audioName": "key" },
+          { "id": "word_38", "englishTerm": "reservation", "transcription": "/ˌrez.əˈveɪ.ʃən/", "translation": "rezerwacja", "imageName": "word-apple", "audioName": "reservation" },
+          { "id": "word_39", "englishTerm": "reception", "transcription": "/rɪˈsep.ʃən/", "translation": "recepcja", "imageName": "word-apple", "audioName": "reception" },
+          { "id": "word_40", "englishTerm": "towel", "transcription": "/ˈtaʊ.əl/", "translation": "ręcznik", "imageName": "word-apple", "audioName": "towel" },
+          { "id": "word_41", "englishTerm": "lift", "transcription": "/lɪft/", "translation": "winda", "imageName": "word-apple", "audioName": "lift" }
+        ],
+        "type": "matching",
+        "imageName": "category-travel"
+      },
+      {
+        "id": "les_10",
+        "title": "Pytanie o drogę",
+        "level": "A2",
+        "durationMinutes": 6,
+        "words": [
+          { "id": "word_42", "englishTerm": "map", "transcription": "/mæp/", "translation": "mapa", "imageName": "word-apple", "audioName": "map" },
+          { "id": "word_43", "englishTerm": "street", "transcription": "/striːt/", "translation": "ulica", "imageName": "word-apple", "audioName": "street" },
+          { "id": "word_44", "englishTerm": "corner", "transcription": "/ˈkɔː.nə/", "translation": "róg", "imageName": "word-apple", "audioName": "corner" },
+          { "id": "word_45", "englishTerm": "bridge", "transcription": "/brɪdʒ/", "translation": "most", "imageName": "word-apple", "audioName": "bridge" },
+          { "id": "word_46", "englishTerm": "straight ahead", "transcription": "/streɪt əˈhed/", "translation": "prosto przed siebie", "imageName": "word-apple", "audioName": "straight_ahead" },
+          { "id": "word_47", "englishTerm": "turn left", "transcription": "/tɜːn left/", "translation": "skręć w lewo", "imageName": "word-apple", "audioName": "turn_left" }
+        ],
+        "type": "flashcards",
+        "imageName": "category-travel"
+      },
+      {
+        "id": "les_11",
+        "title": "Transport miejski",
+        "level": "A2",
+        "durationMinutes": 6,
+        "words": [
+          { "id": "word_48", "englishTerm": "station", "transcription": "/ˈsteɪ.ʃən/", "translation": "stacja", "imageName": "word-apple", "audioName": "station" },
+          { "id": "word_49", "englishTerm": "platform", "transcription": "/ˈplæt.fɔːm/", "translation": "peron", "imageName": "word-apple", "audioName": "platform" },
+          { "id": "word_50", "englishTerm": "bus stop", "transcription": "/ˈbʌs stɒp/", "translation": "przystanek autobusowy", "imageName": "word-apple", "audioName": "bus_stop" },
+          { "id": "word_51", "englishTerm": "train", "transcription": "/treɪn/", "translation": "pociąg", "imageName": "word-apple", "audioName": "train" },
+          { "id": "word_52", "englishTerm": "delay", "transcription": "/dɪˈleɪ/", "translation": "opóźnienie", "imageName": "word-apple", "audioName": "delay" },
+          { "id": "word_53", "englishTerm": "timetable", "transcription": "/ˈtaɪmˌteɪ.bəl/", "translation": "rozkład jazdy", "imageName": "word-apple", "audioName": "timetable" }
+        ],
+        "type": "matching",
+        "imageName": "category-travel"
+      },
+      {
+        "id": "les_12",
+        "title": "Quiz: Podróże",
+        "level": "A1",
+        "durationMinutes": 4,
+        "words": [],
+        "quiz": {
+          "words": [
+            { "id": "qw_21", "word": "ticket", "translation": "bilet", "imageName": "category-travel" },
+            { "id": "qw_22", "word": "passport", "translation": "paszport", "imageName": "category-travel" },
+            { "id": "qw_23", "word": "luggage", "translation": "bagaż", "imageName": "category-travel" },
+            { "id": "qw_24", "word": "flight", "translation": "lot", "imageName": "category-travel" },
+            { "id": "qw_25", "word": "gate", "translation": "bramka", "imageName": "category-travel" },
+            { "id": "qw_26", "word": "room", "translation": "pokój", "imageName": "category-travel" },
+            { "id": "qw_27", "word": "key", "translation": "klucz", "imageName": "category-travel" },
+            { "id": "qw_28", "word": "reservation", "translation": "rezerwacja", "imageName": "category-travel" },
+            { "id": "qw_29", "word": "reception", "translation": "recepcja", "imageName": "category-travel" },
+            { "id": "qw_30", "word": "towel", "translation": "ręcznik", "imageName": "category-travel" }
+          ]
+        },
+        "type": "quiz",
+        "imageName": "category-travel"
+      },
+      {
+        "id": "les_13",
+        "title": "Quiz: Miasto i transport",
+        "level": "A2",
+        "durationMinutes": 4,
+        "words": [],
+        "quiz": {
+          "words": [
+            { "id": "qw_31", "word": "map", "translation": "mapa", "imageName": "category-travel" },
+            { "id": "qw_32", "word": "street", "translation": "ulica", "imageName": "category-travel" },
+            { "id": "qw_33", "word": "corner", "translation": "róg", "imageName": "category-travel" },
+            { "id": "qw_34", "word": "bridge", "translation": "most", "imageName": "category-travel" },
+            { "id": "qw_35", "word": "station", "translation": "stacja", "imageName": "category-travel" },
+            { "id": "qw_36", "word": "platform", "translation": "peron", "imageName": "category-travel" },
+            { "id": "qw_37", "word": "bus stop", "translation": "przystanek autobusowy", "imageName": "category-travel" },
+            { "id": "qw_38", "word": "train", "translation": "pociąg", "imageName": "category-travel" },
+            { "id": "qw_39", "word": "delay", "translation": "opóźnienie", "imageName": "category-travel" },
+            { "id": "qw_40", "word": "timetable", "translation": "rozkład jazdy", "imageName": "category-travel" }
+          ]
+        },
+        "type": "quiz",
+        "imageName": "category-travel"
+      }
+    ]
   }
 ]
