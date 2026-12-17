@@ -1,5 +1,6 @@
 TODO:
 Wiecej danych JSON do lekcji
+Uzupełnić assety graficzne
 Osiągnięcia
 *Notatka:* przy dodawaniu osiągnięć trzeba zaktualizować Profil – sekcja „Odznaki” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
 Więcej assetów
@@ -22,6 +23,10 @@ zmiana podsumowania do filmu (liczyć slow, błędy, procent bledow)
 ***Ekran z listą lekcji (Kaźdy typ lekcji osobno)***
 ***w homeView zmienić 'dzisiejsza lekcja' na 'cel na dziś'***
 ***Podsumowanie lekcji na koniec każdego typu lekcji (nie ma w fiszkach i filmie)***
+
+***notatki od prowadzącego**
+- najlepiej aby przyciski byly na dole ekranu jesli się da bo jest to wygodniejsze dla uzytkownika
+- więcej kategorii
 
 
 
