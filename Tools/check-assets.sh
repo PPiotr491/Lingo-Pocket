@@ -9,7 +9,17 @@ EXPECTED="Icons/icon-flame Onboarding/onboarding-hero Categories/category-food C
 Categories/category-animals Categories/category-home Lessons/lesson-breakfast Lessons/lesson-cafe
 Lessons/lesson-market Lessons/lesson-restaurant Lessons/lesson-groceries Words/word-apple
 Video/video-cafe-poster Quiz/quiz-cheese Quiz/quiz-bread Quiz/quiz-banana Quiz/quiz-tomato
-Profile/profile-avatar Badges/badge-streak Badges/badge-words Badges/badge-quiz"
+Profile/profile-avatar Badges/badge-streak Badges/badge-words Badges/badge-quiz
+Words/word-bag Words/word-basket Words/word-bill Words/word-boarding-pass
+Words/word-bridge Words/word-bus-stop Words/word-butter Words/word-cereal
+Words/word-coffee Words/word-corner Words/word-delay Words/word-dessert
+Words/word-egg Words/word-flight Words/word-gate Words/word-juice
+Words/word-key Words/word-luggage Words/word-map Words/word-menu
+Words/word-milk Words/word-passport Words/word-platform Words/word-price
+Words/word-receipt Words/word-reception Words/word-reservation Words/word-room
+Words/word-soup Words/word-station Words/word-straight-ahead Words/word-street
+Words/word-ticket Words/word-timetable Words/word-tip Words/word-toast
+Words/word-towel Words/word-train Words/word-turn-left Words/word-waiter"
 
 # 1. expected imagesets exist with an image file listed in Contents.json
 for e in $EXPECTED; do

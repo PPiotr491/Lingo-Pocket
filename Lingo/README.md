@@ -1,6 +1,6 @@
 TODO:
 Wiecej danych JSON do lekcji
-Uzupełnić assety graficzne
+**Uzupełnić assety graficzne**
 Osiągnięcia
 *Notatka:* przy dodawaniu osiągnięć trzeba zaktualizować Profil – sekcja „Odznaki” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
 Więcej assetów

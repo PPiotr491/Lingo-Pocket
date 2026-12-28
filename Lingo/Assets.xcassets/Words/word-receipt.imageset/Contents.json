@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "word-receipt.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
