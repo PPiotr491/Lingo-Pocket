@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "word-room.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "word-dessert.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
