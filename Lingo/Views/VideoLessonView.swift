@@ -269,6 +269,8 @@ struct VideoLessonView: View {
     /// Tworzy odtwarzacz (raz). Bez autoodtwarzania; napisy śledzi koordynator odtwarzacza.
     private func preparePlayer() {
         guard player == nil, let videoURL else { return }
+        // Film zatrzymuje muzykę w tle; SoundPlayer mógł wcześniej zmienić kategorię na .ambient.
+        try? AVAudioSession.sharedInstance().setCategory(.soloAmbient)
         player = AVPlayer(url: videoURL)
     }
 

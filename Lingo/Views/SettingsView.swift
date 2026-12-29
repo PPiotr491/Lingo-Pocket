@@ -115,7 +115,7 @@ struct SettingsView: View {
                     settingRowLabel(
                         icon: "speaker.wave.2.fill",
                         title: "Efekty dźwiękowe",
-                        subtitle: "Dźwięki poprawnych odpowiedzi w quizie i dopasowaniach"
+                        subtitle: "Dźwięki odpowiedzi w quizie i dopasowaniach"
                     )
                 }
                 .tint(Color.lingoAccent)

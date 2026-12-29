@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 
 struct FlashcardsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -19,7 +18,7 @@ struct FlashcardsView: View {
     @State private var currentCardMarkedUnknown = false
     @State private var unknownWordIDs: Set<String> = []
     @State private var isLessonFinished = false
-    @State private var audioPlayer: AVAudioPlayer?
+    @State private var soundPlayer = SoundPlayer()
 
     /// Inicjalizator dla pełnej lekcji (cała talia `lesson.words`).
     init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
@@ -69,7 +68,7 @@ struct FlashcardsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if autoPlayFlashcardAudio, let word = currentWord {
-                playAudio(for: word)
+                soundPlayer.playWord(word.audioName)
             }
         }
     }
@@ -224,7 +223,7 @@ struct FlashcardsView: View {
 
     private func audioButton(for word: Word) -> some View {
         Button {
-            playAudio(for: word)
+            soundPlayer.playWord(word.audioName)
         } label: {
             Image(systemName: "play.circle.fill")
                 .resizable()
@@ -275,7 +274,7 @@ struct FlashcardsView: View {
             withAnimation(.easeInOut(duration: 0.4)) {
                 isFlipped = true
             }
-            playAudio(for: word)
+            soundPlayer.playWord(word.audioName)
         } else {
             // 2. kliknięcie: przejdź do kolejnej fiszki (lub podsumowania po ostatniej)
             advanceToNextCard()
@@ -296,7 +295,7 @@ struct FlashcardsView: View {
                 currentIndex += 1
             }
             if autoPlayFlashcardAudio, let nextWord = currentWord {
-                playAudio(for: nextWord)
+                soundPlayer.playWord(nextWord.audioName)
             }
         } else {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
@@ -318,7 +317,7 @@ struct FlashcardsView: View {
             isLessonFinished = false
         }
         if autoPlayFlashcardAudio, let firstWord = sessionWords.first {
-            playAudio(for: firstWord)
+            soundPlayer.playWord(firstWord.audioName)
         }
     }
 
@@ -382,7 +381,7 @@ struct FlashcardsView: View {
                                 Spacer()
 
                                 Button {
-                                    playAudio(for: word)
+                                    soundPlayer.playWord(word.audioName)
                                 } label: {
                                     Image(systemName: "speaker.wave.2.fill")
                                         .font(.system(size: 14, weight: .semibold))
@@ -444,21 +443,6 @@ struct FlashcardsView: View {
         .padding(.vertical, 12)
         .background(isWarning ? Color.lingoWarningSoft : Color.lingoAccentSoft)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-
-    private func playAudio(for word: Word) {
-        guard !word.audioName.isEmpty,
-              let url = Bundle.main.url(forResource: word.audioName, withExtension: "m4a") else {
-            print("Nie znaleziono pliku: \(word.audioName).m4a")
-            return
-        }
-
-        do {
-            audioPlayer = try AVAudioPlayer(contentsOf: url)
-            audioPlayer?.play()
-        } catch {
-            print("Błąd odtwarzania audio: \(error.localizedDescription)")
-        }
     }
 }
 

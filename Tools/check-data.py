@@ -1,9 +1,10 @@
-"""Sprawdza data.json bez Swifta: słówka lekcji i unikalność id.
+"""Sprawdza data.json bez Swifta: słówka lekcji, unikalność id, obrazki i nagrania.
 
 Użycie: python -I Tools/check-data.py Lingo/DataModel/data.json
 """
 import json
 import sys
+from pathlib import Path
 
 WORD_FIELDS = {"id", "englishTerm", "transcription", "translation", "imageName", "audioName"}
 
@@ -38,5 +39,14 @@ for lesson in lessons.values():
     for w in quiz_words:
         expected = word_images.get(w["word"], w["imageName"])
         assert w["imageName"] == expected, f"{lesson['id']}: {w['word']} ma inny obrazek niż fiszka ({expected})"
+
+# Nagranie słówka ma nazwę z audioName; bez pliku przycisk wymowy po cichu nie działa.
+media = Path(sys.argv[1]).resolve().parent.parent / "Media"
+audio_names = {w["audioName"] for w in all_words}
+recordings = {f.stem for f in (media / "Words").glob("*.m4a")}
+assert audio_names <= recordings, f"słówka bez nagrania: {sorted(audio_names - recordings)}"
+assert recordings <= audio_names, f"nagrania bez słówka: {sorted(recordings - audio_names)}"
+missing_sounds = [name for name in ("correct", "incorrect") if not (media / "Sounds" / f"{name}.m4a").is_file()]
+assert not missing_sounds, f"brak dźwięków: {missing_sounds}"
 
 print("DATA OK")

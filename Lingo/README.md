@@ -6,7 +6,7 @@ Więcej assetów
 **QuizView do DataModel i JSON**
 *Notatka:* quiz nie dodaje nauczonych słów – pula słów jest w sekcji `quiz`, a `words` lekcji quizu zostaje puste, więc ukończenie dolicza 0 do „nauczonych słówek” (liczy się tylko do celu dnia).
 Dopracowanie quizów (10 pytań w jednym quizie i dodane przejścia)
-Pliki audio do flashcardów
+**Pliki audio do flashcardów**
 **Zbieranie statystyk**
 Pozbyć się hardcodowanych danych(flashcards, profil, statystyki, )
 W podsumowaniu fiszek zrobić scrollbox na 'Słówka w tej lekcji'
