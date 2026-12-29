@@ -74,11 +74,11 @@
 
 **Interfaces – Consumes:** `SoundEffect` z Task 3. **Produces:** `final class SoundPlayer` z `playWord(_ audioName: String)` i `play(_ effect: SoundEffect)`; trzyma jeden `AVAudioPlayer`, brak pliku wypisuje w konsoli.
 
-- [ ] Każdy z trzech ekranów ma `@State private var soundPlayer = SoundPlayer()`; znikają `audioPlayer`, `playAudio(for:)` i `playDingSound()`.
-- [ ] Quiz (`handleSelection`) i dopasowanie (`evaluatePair`): dobra odpowiedź `.correct`, błędna `.incorrect`.
-- [ ] README: `**Pliki audio do flashcardów**`.
-- [ ] `check-data.py`, `check-assets.sh`, testy logiki, składnia widoków (`swiftc -frontend -parse`), brak `ding` w kodzie.
-- [ ] Commit: `feat: play word pronunciations and answer sounds in lessons`
+- [x] Każdy z trzech ekranów ma `@State private var soundPlayer = SoundPlayer()`; znikają `audioPlayer`, `playAudio(for:)` i `playDingSound()`.
+- [x] Quiz (`handleSelection`) i dopasowanie (`evaluatePair`): dobra odpowiedź `.correct`, błędna `.incorrect`.
+- [x] README: `**Pliki audio do flashcardów**`.
+- [x] `check-data.py`, `check-assets.sh`, testy logiki, składnia widoków (`swiftc -frontend -parse`), brak `ding` w kodzie.
+- [x] Commit: `feat: play word pronunciations and answer sounds in lessons`
 
 ### Task 5: PR
 - [ ] Push `flashcard-audio` i PR do `statistics-achievements` (albo do `main`, jeśli PR #21 i #22 są już scalone); opis po polsku, jak w poprzednich.

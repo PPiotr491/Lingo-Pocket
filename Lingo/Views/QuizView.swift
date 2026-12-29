@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 
 // Modyfikator realizujący efekt "shake"
 struct ShakeEffect: GeometryEffect {
@@ -26,7 +25,7 @@ struct QuizView: View {
     /// Losowanie pytań raz na wizytę – odświeżenie widoku nie tasuje ich od nowa.
     @State private var session: QuizSession
     @State private var shakeTrigger: CGFloat = 0
-    @State private var audioPlayer: AVAudioPlayer?
+    @State private var soundPlayer = SoundPlayer()
     @State private var isQuizFinished = false
 
     init(lesson: Lesson, onComplete: ((Int) -> Void)? = nil) {
@@ -267,11 +266,12 @@ struct QuizView: View {
         guard !session.isAnswered else { return }
 
         if option.id == question.answer.id {
-            playDingSound()
+            soundPlayer.play(.correct)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                 session.select(option)
             }
         } else {
+            soundPlayer.play(.incorrect)
             withAnimation(.easeInOut(duration: 0.4)) {
                 session.select(option)
                 shakeTrigger += 1
@@ -285,19 +285,6 @@ struct QuizView: View {
             onComplete?(session.mistakesCount)
         }
         dismiss()
-    }
-
-    private func playDingSound() {
-        guard let url = Bundle.main.url(forResource: "ding", withExtension: "m4a") else {
-            print("Nie znaleziono pliku: ding.m4a")
-            return
-        }
-        do {
-            audioPlayer = try AVAudioPlayer(contentsOf: url)
-            audioPlayer?.play()
-        } catch {
-            print("Błąd odtwarzania dźwięku: \(error.localizedDescription)")
-        }
     }
 }
 

@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 
 /// Ekran lekcji z dopasowywaniem słówek (EN <-> PL).
 struct MatchingLessonView: View {
@@ -35,7 +34,7 @@ struct MatchingLessonView: View {
     @State private var mistakesCount = 0
     @State private var isLessonFinished = false
     @State private var shakeTrigger: CGFloat = 0
-    @State private var audioPlayer: AVAudioPlayer?
+    @State private var soundPlayer = SoundPlayer()
 
     // Kolory statusów spójne z QuizView (zdefiniowane lokalnie, aby uniknąć kolizji rozszerzeń)
     private let successColor = Color(red: 23 / 255, green: 121 / 255, blue: 74 / 255)
@@ -277,7 +276,7 @@ struct MatchingLessonView: View {
 
         if leftId == rightId {
             // Poprawne dopasowanie
-            playDingSound()
+            soundPlayer.play(.correct)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 matchedInRound.insert(leftId)
                 totalMatchedCount += 1
@@ -302,6 +301,7 @@ struct MatchingLessonView: View {
             }
         } else {
             // Błędna para
+            soundPlayer.play(.incorrect)
             mistakesCount += 1
             withAnimation(.easeInOut(duration: 0.35)) {
                 mismatchedLeftId = leftId
@@ -319,12 +319,6 @@ struct MatchingLessonView: View {
                 }
             }
         }
-    }
-
-    private func playDingSound() {
-        guard let url = Bundle.main.url(forResource: "ding", withExtension: "m4a") else { return }
-        audioPlayer = try? AVAudioPlayer(contentsOf: url)
-        audioPlayer?.play()
     }
 }
 
