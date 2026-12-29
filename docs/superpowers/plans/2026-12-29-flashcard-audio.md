@@ -40,12 +40,12 @@
 ### Task 2: Kontrola i skrypt do nowych słówek
 **Files:** Modify: `Tools/check-data.py`. Create: `Tools/generate-audio.py`, `docs/audio-sources.md`
 
-- [ ] `check-data.py`: katalog audio to `../Media` względem podanego `data.json`. Zbiór `audioName` musi być równy zbiorowi plików w `Media/Words`; w `Media/Sounds` muszą być `correct.m4a` i `incorrect.m4a`. Komunikat podaje brakujące i zbędne nazwy.
-- [ ] Sprawdź, że wykrywa błędy: na kopii bez `apple.m4a` i na kopii z dodatkowym `aple.m4a` kończy się błędem z nazwą pliku; na repo wypisuje `DATA OK`.
-- [ ] `generate-audio.py`: `uv run Tools/generate-audio.py [audioName ...]` (zależności w nagłówku skryptu, `torch==2.8.0`). Bez argumentów generuje tylko brakujące nagrania, z argumentami nadpisuje podane. Głos `bf_emma`, tempo 0,9, zdanie „Please listen, and repeat after me: …”. Wyjątki w jednym słowniku: `key` („Here is a new English word: …”, 1,0) i `bus_stop` („Listen to the next word, and say it aloud: …”, 0,8).
-- [ ] Sprawdź: bez argumentów na komplecie plików nic nie zapisuje; dla usuniętego w kopii `apple.m4a` tworzy ten jeden plik.
-- [ ] `docs/audio-sources.md`: Kokoro-82M (Apache 2.0, głos `bf_emma`); Pixabay „Correct Choice” (freesound_community, 43861) i „Error Notification 08” (Universfield, 206492), Pixabay Content License; co zmieniono.
-- [ ] Commit: `chore: check word recordings and add a script to generate new ones`
+- [x] `check-data.py`: katalog audio to `../Media` względem podanego `data.json`. Zbiór `audioName` musi być równy zbiorowi plików w `Media/Words`; w `Media/Sounds` muszą być `correct.m4a` i `incorrect.m4a`. Komunikat podaje brakujące i zbędne nazwy.
+- [x] Sprawdź, że wykrywa błędy: na kopii bez `apple.m4a` i na kopii z dodatkowym `aple.m4a` kończy się błędem z nazwą pliku; na repo wypisuje `DATA OK`.
+- [x] `generate-audio.py`: `uv run Tools/generate-audio.py [audioName ...]` (zależności w nagłówku skryptu, `torch==2.8.0`). Bez argumentów generuje tylko brakujące nagrania, z argumentami nadpisuje podane. Głos `bf_emma`, tempo 0,9, zdanie „Please listen, and repeat after me: …”. Wyjątki w jednym słowniku: `key` („Here is a new English word: …”, 1,0) i `bus_stop` („Listen to the next word, and say it aloud: …”, 0,8).
+- [x] Sprawdź: bez argumentów na komplecie plików nic nie zapisuje; dla usuniętego w kopii `apple.m4a` tworzy ten jeden plik.
+- [x] `docs/audio-sources.md`: Kokoro-82M (Apache 2.0, głos `bf_emma`); Pixabay „Correct Choice” (freesound_community, 43861) i „Error Notification 08” (Universfield, 206492), Pixabay Content License; co zmieniono.
+- [x] Commit: `chore: check word recordings and add a script to generate new ones`
 
 ### Task 3: `SoundEffect`
 **Files:** Create: `Lingo/DataModel/SoundEffect.swift`, `LingoTests/SoundEffectTests.swift`
