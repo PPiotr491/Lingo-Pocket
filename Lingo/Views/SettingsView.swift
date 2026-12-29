@@ -2,14 +2,13 @@ import SwiftUI
 
 /// Ekran ustawień aplikacji (cel dzienny, preferencje nauki, reset postępu).
 struct SettingsView: View {
-    /// Opcjonalny callback do wyczyszczenia dodatkowych magazynów (np. `LessonProgressStore`) po mergu.
+    /// Czyści pozostałe magazyny postępu (ukończone lekcje, statystyki i odznaki); podpina Profil.
     var onResetProgress: (() -> Void)? = nil
 
     // Klucze zgodne 1:1 z `ProgressManager`
     @AppStorage("dailyGoal") private var dailyGoal: Int = 5
     @AppStorage("lessonsCompletedToday") private var lessonsCompletedToday: Int = 0
     @AppStorage("totalLessonsCompleted") private var totalLessonsCompleted: Int = 0
-    @AppStorage("totalWordsLearned") private var totalWordsLearned: Int = 0
     @AppStorage("currentStreak") private var currentStreak: Int = 0
     @AppStorage("lastActivityDate") private var lastActivityDate: String = ""
     @AppStorage("lastStreakIncrementDate") private var lastStreakIncrementDate: String = ""
@@ -55,7 +54,7 @@ struct SettingsView: View {
                 performReset()
             }
         } message: {
-            Text("Wyzeruje to ukończone lekcje, nauczone słówka oraz aktualną serię dni (streak). Tej operacji nie można cofnąć.")
+            Text("Wyzeruje to ukończone lekcje, nauczone słówka, czas nauki, odznaki oraz aktualną serię dni (streak). Tej operacji nie można cofnąć.")
         }
     }
 
@@ -175,7 +174,7 @@ struct SettingsView: View {
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(Color.red)
 
-                            Text("Wyzeruj ukończone lekcje i serię dni")
+                            Text("Wyzeruj lekcje, statystyki, odznaki i serię dni")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Color.lingoTextSecondary)
                         }
@@ -228,7 +227,6 @@ struct SettingsView: View {
     private func performReset() {
         lessonsCompletedToday = 0
         totalLessonsCompleted = 0
-        totalWordsLearned = 0
         currentStreak = 0
         lastActivityDate = ""
         lastStreakIncrementDate = ""

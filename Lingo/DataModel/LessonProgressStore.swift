@@ -12,7 +12,7 @@ final class LessonProgressStore {
     private(set) var completedIDs: Set<String>
 
     /// Wywoływany przy każdym `markCompleted` (także przy powtórce lekcji).
-    /// Ustawiany przez `reportCompletions(to:)` – w aplikacji prowadzi do `ProgressManager.completeLesson`.
+    /// W aplikacji prowadzi do licznika celu dnia i serii (`ProgressManager.completeLesson`).
     @ObservationIgnored var onCompleted: ((Lesson) -> Void)?
 
     init(defaults: UserDefaults = .standard) {
@@ -31,9 +31,8 @@ final class LessonProgressStore {
         onCompleted?(lesson)
     }
 
-    /// Przekazuje każde ukończenie (także powtórkę) dalej jako liczbę słówek lekcji,
-    /// np. do licznika celu dnia i serii. Kolejne wywołanie zastępuje poprzedniego odbiorcę.
-    func reportCompletions(to completeLesson: @escaping (_ wordsCount: Int) -> Void) {
-        onCompleted = { completeLesson($0.words.count) }
+    func reset() {
+        completedIDs = []
+        defaults.removeObject(forKey: Self.storageKey)
     }
 }

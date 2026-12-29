@@ -29,37 +29,24 @@ struct DailyStudy: Identifiable, Equatable {
     var id: String { day }
 }
 
-/// Odznaka w sekcji „Odznaki”; zablokowana nie ma obrazka (kłódka).
+/// Grafika zdobytej odznaki: obrazek z Assets albo symbol systemowy.
+enum BadgeIcon: Equatable {
+    case image(String)
+    case symbol(String)
+}
+
+/// Odznaka w sekcji „Odznaki”; niezdobyta pokazuje kłódkę zamiast grafiki.
 struct ProfileBadge: Identifiable, Equatable {
     let id: String
     let title: String
-    let imageName: String?
+    let icon: BadgeIcon
     let isEarned: Bool
 }
 
-/// Przykładowe dane z makiety – jedyne miejsce do podmiany, gdy powstaną
-/// „Zbieranie statystyk” (wykres) i „Osiągnięcia” (odznaki); patrz notatki w README.
-enum ProfileSampleData {
-    static let levelText = "Poziom A1 · uczy się od 12 października"
-
-    static let week: [DailyStudy] = [
-        DailyStudy(day: "Pn", minutes: 4),
-        DailyStudy(day: "Wt", minutes: 7),
-        DailyStudy(day: "Śr", minutes: 5),
-        DailyStudy(day: "Cz", minutes: 10),
-        DailyStudy(day: "Pt", minutes: 4),
-        DailyStudy(day: "So", minutes: 12),
-        DailyStudy(day: "Nd", minutes: 10),
-    ]
-
-    static let badges: [ProfileBadge] = [
-        ProfileBadge(id: "streak7", title: "Seria 7 dni", imageName: "badge-streak", isEarned: true),
-        ProfileBadge(id: "words100", title: "100 słówek", imageName: "badge-words", isEarned: true),
-        ProfileBadge(id: "quizMaster", title: "Mistrz quizu", imageName: "badge-quiz", isEarned: true),
-        ProfileBadge(id: "streak30", title: "Seria 30 dni", imageName: nil, isEarned: false),
-    ]
-
-    static let totalBadges = 12
+/// Podpis pod imieniem; `since` to data pierwszej lekcji, np. „12 października”.
+func profileLevelText(since: String?) -> String {
+    guard let since else { return "Poziom A1" }
+    return "Poziom A1 · uczy się od \(since)"
 }
 
 /// Suma minut tygodnia, np. „52 min nauki”.
@@ -76,6 +63,6 @@ func barRatios(_ week: [DailyStudy]) -> [Double] {
 }
 
 /// „Zdobyte: X z N”.
-func badgesSummaryText(_ badges: [ProfileBadge], total: Int) -> String {
-    "Zdobyte: \(badges.filter(\.isEarned).count) z \(total)"
+func badgesSummaryText(_ badges: [ProfileBadge]) -> String {
+    "Zdobyte: \(badges.filter(\.isEarned).count) z \(badges.count)"
 }

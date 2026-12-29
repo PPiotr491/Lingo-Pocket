@@ -17,8 +17,8 @@ struct ShakeEffect: GeometryEffect {
 /// Ekran 06 – Quiz: pytania losowane z puli słów lekcji (`lesson.quiz`).
 struct QuizView: View {
     let lesson: Lesson
-    /// Wywoływany po „Zakończ lekcję” na podsumowaniu quizu.
-    var onComplete: (() -> Void)? = nil
+    /// Wywoływany po „Zakończ lekcję” na podsumowaniu quizu (przekazuje liczbę pomyłek).
+    var onComplete: ((Int) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     /// Chroni przed podwójnym zgłoszeniem w jednej wizycie; powtórka lekcji to nowa wizyta.
@@ -29,7 +29,7 @@ struct QuizView: View {
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isQuizFinished = false
 
-    init(lesson: Lesson, onComplete: (() -> Void)? = nil) {
+    init(lesson: Lesson, onComplete: ((Int) -> Void)? = nil) {
         self.lesson = lesson
         self.onComplete = onComplete
         _session = State(initialValue: QuizSession(words: lesson.quiz?.words ?? []))
@@ -282,7 +282,7 @@ struct QuizView: View {
     private func finishQuiz() {
         if !hasReportedCompletion {
             hasReportedCompletion = true
-            onComplete?()
+            onComplete?(session.mistakesCount)
         }
         dismiss()
     }

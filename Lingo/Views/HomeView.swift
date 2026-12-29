@@ -205,11 +205,12 @@ struct CategoryTile: View {
                 case .lessons(let category):
                     LessonListView(category: category)
                 case .profile(let username):
-                    ProfileView(username: username)
+                    ProfileView(username: username, categories: ContentViewModel().categories)
                 default:
                     EmptyView()
                 }
             }
     }
     .environment(LessonProgressStore())
+    .environment(StudyStatsStore())
 }

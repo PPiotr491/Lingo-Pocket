@@ -1,16 +1,19 @@
 import SwiftUI
 
 /// Ekran 07 – Profil: seria, statystyki, wykres tygodnia i odznaki.
-/// Kafelki czytają `ProgressManager`; wykres i odznaki mają na razie przykładowe dane (`ProfileSampleData`).
+/// Tylko czyta: seria i lekcje z `ProgressManager`, słówka z ukończonych lekcji, wykres i odznaki ze `StudyStatsStore`.
 struct ProfileView: View {
     let username: String
+    let categories: [Category]
 
     @EnvironmentObject private var progressManager: ProgressManager
+    @Environment(LessonProgressStore.self) private var progressStore
+    @Environment(StudyStatsStore.self) private var statsStore
 
     private var tiles: [ProfileStat] {
         ProfileStats.tiles(
             streak: progressManager.currentStreak,
-            words: progressManager.totalWordsLearned,
+            words: learnedWordsCount(in: categories, completedIDs: progressStore.completedIDs),
             lessons: progressManager.totalLessonsCompleted
         )
     }
@@ -22,8 +25,8 @@ struct ProfileView: View {
                 HStack(spacing: 12) {
                     ForEach(tiles, id: \.label) { StatTile(stat: $0) }
                 }
-                WeekChartCard(week: ProfileSampleData.week)
-                BadgesSection(badges: ProfileSampleData.badges, total: ProfileSampleData.totalBadges)
+                WeekChartCard(week: statsStore.lastWeek())
+                BadgesSection(badges: Achievement.badges(earnedIDs: statsStore.record.earnedBadgeIDs))
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -49,7 +52,7 @@ struct ProfileView: View {
                 Text(username)
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(Color.lingoTextPrimary)
-                Text(ProfileSampleData.levelText)
+                Text(profileLevelText(since: statsStore.learningSinceText()))
                     .font(.system(size: 15))
                     .foregroundStyle(Color.lingoTextSecondary)
             }
@@ -57,7 +60,11 @@ struct ProfileView: View {
             Spacer(minLength: 8)
 
             NavigationLink {
-                SettingsView()
+                SettingsView {
+                    progressManager.resetProgress()
+                    progressStore.reset()
+                    statsStore.reset()
+                }
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 20, weight: .semibold))
@@ -152,9 +159,9 @@ private struct WeekChartCard: View {
 /// Sekcja „Odznaki”: zdobyte z obrazkiem, zablokowane z kłódką; pojawiają się ze sprężyną.
 private struct BadgesSection: View {
     let badges: [ProfileBadge]
-    let total: Int
 
     @State private var visible = false
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -163,12 +170,12 @@ private struct BadgesSection: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Color.lingoTextPrimary)
                 Spacer()
-                Text(badgesSummaryText(badges, total: total))
+                Text(badgesSummaryText(badges))
                     .font(.system(size: 15))
                     .foregroundStyle(Color.lingoTextSecondary)
             }
 
-            HStack(alignment: .top, spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(Array(badges.enumerated()), id: \.element.id) { index, badge in
                     VStack(spacing: 8) {
                         badgeIcon(badge)
@@ -195,11 +202,8 @@ private struct BadgesSection: View {
 
     @ViewBuilder
     private func badgeIcon(_ badge: ProfileBadge) -> some View {
-        if badge.isEarned, let imageName = badge.imageName {
-            Image(imageName)
-                .resizable()
-                .scaledToFill()
-                .clipShape(Circle())
+        if badge.isEarned {
+            earnedIcon(badge.icon)
                 .background(Color.lingoSurface, in: Circle())
                 .lingoCardShadow()
         } else {
@@ -210,19 +214,65 @@ private struct BadgesSection: View {
                 .background(Color.lingoTextSecondary.opacity(0.12), in: Circle())
         }
     }
+
+    @ViewBuilder
+    private func earnedIcon(_ icon: BadgeIcon) -> some View {
+        switch icon {
+        case .image(let name):
+            Image(name)
+                .resizable()
+                .scaledToFill()
+                .clipShape(Circle())
+        case .symbol(let name):
+            // Medalion na białym kole, jak na obrazkach odznak.
+            Image(systemName: name)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.lingoWarningSoft)
+                .frame(width: 40, height: 40)
+                .background(Color.lingoAccent, in: Circle())
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+/// Profil do podglądów: osobny UserDefaults, trochę nauki i kilka odznak.
+private struct ProfilePreview: View {
+    @State private var progressStore: LessonProgressStore
+    @State private var statsStore: StudyStatsStore
+
+    init() {
+        let defaults = UserDefaults(suiteName: "profile-preview")!
+        defaults.removePersistentDomain(forName: "profile-preview")
+        _progressStore = State(initialValue: LessonProgressStore(defaults: defaults))
+
+        let stats = StudyStatsStore(defaults: defaults)
+        for (daysAgo, minutes) in [4, 7, 5, 10, 0, 12, 10].enumerated() {
+            let end = Date().addingTimeInterval(Double(-daysAgo) * 86_400)
+            stats.startStudying(at: end.addingTimeInterval(Double(-minutes) * 60))
+            stats.stopStudying(at: end)
+        }
+        stats.recordCompletion(.quiz(mistakes: 0))
+        stats.refreshBadges(AchievementStats(
+            streak: 7, lessons: 14, categories: [], completedIDs: [], record: stats.record
+        ))
+        _statsStore = State(initialValue: stats)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ProfileView(username: "Ola", categories: ContentViewModel().categories)
+        }
+        .environmentObject(ProgressManager())
+        .environment(progressStore)
+        .environment(statsStore)
+    }
 }
 
 #Preview("Profil") {
-    NavigationStack {
-        ProfileView(username: "Ola")
-    }
-    .environmentObject(ProgressManager())
+    ProfilePreview()
 }
 
 #Preview("Profil – duża czcionka") {
-    NavigationStack {
-        ProfileView(username: "Ola")
-    }
-    .environmentObject(ProgressManager())
-    .dynamicTypeSize(.xxxLarge)
+    ProfilePreview()
+        .dynamicTypeSize(.xxxLarge)
 }

@@ -1,15 +1,13 @@
 TODO:
 Wiecej danych JSON do lekcji
 **Uzupełnić assety graficzne**
-Osiągnięcia
-*Notatka:* przy dodawaniu osiągnięć trzeba zaktualizować Profil – sekcja „Odznaki” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
+**Osiągnięcia**
 Więcej assetów
 **QuizView do DataModel i JSON**
 *Notatka:* quiz nie dodaje nauczonych słów – pula słów jest w sekcji `quiz`, a `words` lekcji quizu zostaje puste, więc ukończenie dolicza 0 do „nauczonych słówek” (liczy się tylko do celu dnia).
 Dopracowanie quizów (10 pytań w jednym quizie i dodane przejścia)
 Pliki audio do flashcardów
-Zbieranie statystyk
-*Notatka:* przy dodawaniu statystyk trzeba zaktualizować Profil – wykres „Ostatnie 7 dni” w `ProfileView` ma na razie przykładowe dane z makiety (`ProfileSampleData`).
+**Zbieranie statystyk**
 Pozbyć się hardcodowanych danych(flashcards, profil, statystyki, )
 W podsumowaniu fiszek zrobić scrollbox na 'Słówka w tej lekcji'
 Usunąć wybór dziennego celu z menu głównego (zostawić tylko w ustawieniach)
