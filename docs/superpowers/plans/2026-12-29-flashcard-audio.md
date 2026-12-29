@@ -13,7 +13,7 @@
 ## Global Constraints
 - Branch `flashcard-audio` z `statistics-achievements` (PR #22). Jeden commit po każdym zadaniu, treść po angielsku, z podpisem `Co-Authored-By` i linkiem sesji. Push i PR dopiero w Task 5.
 - Nazwa pliku słówka = `audioName` z `data.json`; w paczce aplikacji nazwy muszą być unikalne.
-- Bez ustawiania kategorii `AVAudioSession`: przy wyciszonym iPhonie wszystko milczy.
+- Przy wyciszonym iPhonie wszystko milczy. Po przeglądzie: `SoundPlayer` ustawia kategorię `.ambient`, żeby nie przerywać muzyki, a film `.soloAmbient`.
 - Implementacja zaczyna się dopiero po akceptacji tego planu. Dźwięki są zaakceptowane.
 
 ## Review Focus

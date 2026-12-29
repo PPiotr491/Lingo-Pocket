@@ -1,7 +1,7 @@
 import AVFoundation
 
 /// Odtwarza wymowę słówek i dźwięki odpowiedzi; nowy dźwięk zastępuje poprzedni.
-/// Nie ustawia `AVAudioSession`, więc przy wyciszonym iPhonie milczy (domyślne zachowanie iOS).
+/// Milczy przy wyciszonym iPhonie i nie przerywa muzyki z innych aplikacji (kategoria `.ambient`).
 final class SoundPlayer {
     /// Trzymany, bo odtwarzanie kończy się razem z obiektem odtwarzacza.
     private var player: AVAudioPlayer?
@@ -24,6 +24,7 @@ final class SoundPlayer {
             return
         }
         do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient)
             player = try AVAudioPlayer(contentsOf: url)
             player?.play()
         } catch {

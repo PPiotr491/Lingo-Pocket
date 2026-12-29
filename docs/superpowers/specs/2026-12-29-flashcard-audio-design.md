@@ -16,6 +16,6 @@ Przycisk ▶ na fiszce czyta słówko brytyjskim głosem, a odpowiedź w quizie 
 ## Projekt
 - **Nagrania:** `Lingo/Media/Words/<audioName>.m4a`, mono, AAC. Słowo jest generowane w zdaniu i wycinane, bo Kokoro słabo czyta pojedyncze słowa. Tempo 0,9, a po odsłuchu użytkownika: „key” 1,0 i „bus stop” 0,8 (szybsze brzmi jak „bust up”).
 - **Dźwięki odpowiedzi:** `Lingo/Media/Sounds/correct.m4a` i `incorrect.m4a` z Pixabay, przycięte. `incorrect` jest cichszy, żeby nie zniechęcał. Nazwa `ding` znika z kodu.
-- **Wyciszony iPhone:** wymowa i dźwięki odpowiedzi milczą. To domyślne zachowanie iOS, więc nie ustawiamy kategorii `AVAudioSession`.
+- **Wyciszony iPhone:** wymowa i dźwięki odpowiedzi milczą. Kategoria `.ambient` to zapewnia i nie przerywa muzyki z innych aplikacji (domyślna `.soloAmbient` by ją zatrzymała). Film zachowuje domyślną kategorię.
 - **„Efekty dźwiękowe”:** przełącznik steruje oboma dźwiękami odpowiedzi (domyślnie włączony). Nie wpływa na wymowę.
 - **Odtwarzanie:** jeden `SoundPlayer` zamiast trzech kopii w fiszkach, quizie i dopasowaniu.
