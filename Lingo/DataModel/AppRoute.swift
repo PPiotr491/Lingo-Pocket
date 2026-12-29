@@ -11,6 +11,14 @@ enum AppRoute: Hashable {
     /// Ekran 07 – Profil; imię z nagłówka HomeView.
     case profile(username: String)
 
+    /// Czy ekran jest lekcją – czas nauki liczy się tylko na takich ekranach.
+    var isLesson: Bool {
+        switch self {
+        case .flashcards, .video, .matching, .quiz: return true
+        case .home, .lessons, .profile: return false
+        }
+    }
+
     /// Ekran otwierany z wiersza listy lekcji – każdy typ lekcji ma swój ekran.
     static func route(for lesson: Lesson) -> AppRoute {
         switch lesson.type {

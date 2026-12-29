@@ -71,3 +71,13 @@ private func lesson(_ type: LessonType, words: Int = 0) -> Lesson {
     let l = lesson(.video, words: 2)
     #expect(AppRoute.path([.home], continuingFrom: l) == [.home])
 }
+
+// MARK: - Czas nauki liczy się tylko na ekranach lekcji
+
+@Test func onlyLessonScreensCountAsStudying() {
+    let l = lesson(.flashcards)
+    #expect([AppRoute.flashcards(l), .video(l), .matching(l), .quiz(l)].map(\.isLesson) == [true, true, true, true])
+    #expect(!AppRoute.home.isLesson)
+    #expect(!AppRoute.profile(username: "Ola").isLesson)
+    #expect(!AppRoute.lessons(Lingo.Category(id: "c", title: "", imageName: "", lessons: [])).isLesson)
+}

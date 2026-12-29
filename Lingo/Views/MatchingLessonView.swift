@@ -4,7 +4,7 @@ import AVFoundation
 /// Ekran lekcji z dopasowywaniem słówek (EN <-> PL).
 struct MatchingLessonView: View {
     let lesson: Lesson
-    /// Opcjonalny callback wywoływany po ukończeniu lekcji (przekazuje liczbę przećwiczonych słówek).
+    /// Opcjonalny callback wywoływany po ukończeniu lekcji (przekazuje liczbę pomyłek).
     var onComplete: ((Int) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
@@ -189,7 +189,7 @@ struct MatchingLessonView: View {
             Button("Zakończ lekcję") {
                 if !hasReportedCompletion {
                     hasReportedCompletion = true
-                    onComplete?(totalWordsCount)
+                    onComplete?(mistakesCount)
                 }
                 dismiss()
             }

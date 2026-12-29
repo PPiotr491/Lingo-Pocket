@@ -5,7 +5,6 @@ final class ProgressManager: ObservableObject {
     @AppStorage("dailyGoal") var dailyGoal: Int = 5
     @AppStorage("lessonsCompletedToday") var lessonsCompletedToday: Int = 0
     @AppStorage("totalLessonsCompleted") var totalLessonsCompleted: Int = 0
-    @AppStorage("totalWordsLearned") var totalWordsLearned: Int = 0
     @AppStorage("currentStreak") var currentStreak: Int = 0
     
     @AppStorage("lastActivityDate") private var lastActivityDate: String = ""
@@ -29,13 +28,12 @@ final class ProgressManager: ObservableObject {
     }
     
     /// Wywołuj po ukończeniu lekcji (Quiz, Fiszki, Wideo)
-    func completeLesson(wordsCount: Int = 0) {
+    func completeLesson() {
         refreshDailyState()
         let today = formattedDate(Date())
         
         lessonsCompletedToday += 1
         totalLessonsCompleted += 1
-        totalWordsLearned += wordsCount
         lastActivityDate = today
         
         // Streak rośnie dopiero gdy użytkownik dobije do dziennego celu (raz na dzień)
@@ -55,6 +53,16 @@ final class ProgressManager: ObservableObject {
             currentStreak += 1
             lastStreakIncrementDate = today
         }
+        objectWillChange.send()
+    }
+    
+    /// Zeruje postęp; dzienny cel zostaje, bo to ustawienie.
+    func resetProgress() {
+        lessonsCompletedToday = 0
+        totalLessonsCompleted = 0
+        currentStreak = 0
+        lastActivityDate = ""
+        lastStreakIncrementDate = ""
         objectWillChange.send()
     }
     
