@@ -52,7 +52,7 @@
 
 **Interfaces – Produces:** `enum SoundEffect: String { case correct, incorrect }` (`rawValue` = nazwa pliku); `static func isEnabled(in defaults: UserDefaults = .standard) -> Bool` (klucz `soundEffectsEnabled`, brak wartości = `true`).
 
-- [ ] Testy, najpierw czerwone:
+- [x] Testy, najpierw czerwone:
 
 ```swift
 @Test func effectsAreOnByDefault() { #expect(SoundEffect.isEnabled(in: freshDefaults())) }
@@ -66,8 +66,8 @@
 }
 ```
 
-- [ ] Implementacja; `swift test` w WSL zielone (poza starszym `bundledDataDecodes`, który oczekuje 6 lekcji zamiast 7).
-- [ ] Commit: `feat: add answer sound effects that follow the settings toggle`
+- [x] Implementacja; `swift test` w WSL zielone (poza starszym `bundledDataDecodes`, który oczekuje 6 lekcji zamiast 7).
+- [x] Commit: `feat: add answer sound effects that follow the settings toggle`
 
 ### Task 4: `SoundPlayer` i podpięcie ekranów
 **Files:** Create: `Lingo/DataModel/SoundPlayer.swift`. Modify: `Lingo/Views/FlashcardsView.swift`, `QuizView.swift`, `MatchingLessonView.swift`, `Lingo/README.md`
